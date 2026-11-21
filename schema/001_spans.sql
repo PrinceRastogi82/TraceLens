@@ -8,6 +8,7 @@ CREATE TABLE spans
     start_time DateTime64(9),
     duration_ns UInt64,
     status_code UInt8,
+    status_message String DEFAULT '',
     attributes Map(String, String),
     INDEX idx_trace trace_id TYPE bloom_filter(0.01) GRANULARITY 1
 )

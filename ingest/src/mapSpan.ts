@@ -7,8 +7,12 @@ export interface SpanRow {
     start_time: string;
     duration_ns: string;
     status_code: number;
+    status_message: string;
     attributes: Record<string, string>;
 }
+
+// Guess, not measured: caps one free-text message so a huge error string cannot bloat a row.
+const MAX_STATUS_MESSAGE_CHARS = 1000;
 
 function toStatusCode(status: any): number {
     const code = status?.code;
@@ -16,6 +20,12 @@ function toStatusCode(status: any): number {
     if (code === "STATUS_CODE_OK") return 1;
     if (code === "STATUS_CODE_ERROR") return 2;
     return 0;
+}
+
+function toStatusMessage(status: any): string {
+    const msg = status?.message;
+    if (typeof msg !== "string") return "";
+    return msg.length > MAX_STATUS_MESSAGE_CHARS ? msg.slice(0, MAX_STATUS_MESSAGE_CHARS) : msg;
 }
 
 function toAttributes(list: any[] | undefined): Record<string, string> {
@@ -46,6 +56,7 @@ export function mapSpan(span: any, service: string): SpanRow {
         start_time: toDateTime64(start),
         duration_ns: (end - start).toString(),
         status_code: toStatusCode(span.status),
+        status_message: toStatusMessage(span.status),
         attributes: toAttributes(span.attributes),
     };
 }
