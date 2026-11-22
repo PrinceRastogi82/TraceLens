@@ -1,4 +1,5 @@
 node_modules/
 *.log
 .env
-playground-*bench/shape-test.json
+playground-*.mongodb.js
+bench/shape-test.json
