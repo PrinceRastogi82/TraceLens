@@ -51,3 +51,7 @@
 - Kiya: bench/fetch-bench.ts banayi, 1.92M rows par 3 runs x 200 lookups: bloom ON p50 9.9 ms vs OFF 17.0 ms, rows read 57,344 vs 1,920,002.
 - Seekha: rows_read ne index ka saboot diya (33x kam), par latency sirf 1.7x behtar hui (cache garam, fixed ~10 ms ka kharcha, ye andaaza hai).
 - Galti: is step mein koi badi galti nahi hui.
+
+Kiya: alag trace API banayi, parent-child se tree aur offset nikaala, 400/404/503 test kiye.
+Seekha: nayi folder ko apna package.json chahiye; npx ka dummy tsc aa sakta hai.
+Galti: ClickHouse band tha to health 503 aaya, pehle docker ps dekhna chahiye tha.
