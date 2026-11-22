@@ -16,3 +16,6 @@ Rejected:
 Costs: up to 50 ms extra latency on a quiet server, rows held in memory until flush, and one failed insert returns 503 for every request in that batch.
 
 Open: 2000 and 50 ms come from a 3-setting sweep, not tuning. Low-load latency and memory were not measured.
+
+status.message stored as String column (status_message), truncated at 1000 chars (a guess, not measured).
+Attributes stay Map(String,String): int/bool/double types are lost; numeric filters need toInt32OrNull(attributes['key']).
