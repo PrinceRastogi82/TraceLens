@@ -55,3 +55,4 @@
 Kiya: alag trace API banayi, parent-child se tree aur offset nikaala, 400/404/503 test kiye.
 Seekha: nayi folder ko apna package.json chahiye; npx ka dummy tsc aa sakta hai.
 Galti: ClickHouse band tha to health 503 aaya, pehle docker ps dekhna chahiye tha.
+

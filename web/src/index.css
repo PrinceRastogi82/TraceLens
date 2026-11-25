@@ -1,0 +1,52 @@
+@import "tailwindcss";
+
+/* Design tokens. Dark is the default, light is under data-theme="light". */
+:root {
+  color-scheme: dark;
+  --bg: #111418;
+  --panel: #181c22;
+  --line: #2a2f37;
+  --fg: #e5e7eb;
+  --muted: #9ca3af;
+  --bar: #60a5fa;
+  --err: #f87171;
+}
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg: #ffffff;
+  --panel: #f9fafb;
+  --line: #e5e7eb;
+  --fg: #1a1a1a;
+  --muted: #6b7280;
+  --bar: #3b82f6;
+  --err: #dc2626;
+}
+
+/* Lets us write bg-app, bg-panel, border-line, text-fg, text-muted, text-accent, text-danger. */
+@theme inline {
+  --color-app: var(--bg);
+  --color-panel: var(--panel);
+  --color-line: var(--line);
+  --color-fg: var(--fg);
+  --color-muted: var(--muted);
+  --color-accent: var(--bar);
+  --color-danger: var(--err);
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font: 14px system-ui, sans-serif;
+}
+
+/* Existing waterfall classes, unchanged, so Waterfall.tsx keeps working. */
+.muted { color: var(--muted); }
+.error { color: var(--err); }
+.row { display: flex; align-items: center; border-bottom: 1px solid var(--line); cursor: pointer; height: 26px; }
+.row:hover { background: var(--panel); }
+.label { width: 320px; flex: none; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.track { position: relative; flex: 1; height: 14px; }
+.bar { position: absolute; top: 0; height: 14px; background: var(--bar); border-radius: 2px; }
+.bar.err { background: var(--err); }
+.detail { background: var(--panel); padding: 8px 12px; border-bottom: 1px solid var(--line); font-family: monospace; font-size: 12px; }

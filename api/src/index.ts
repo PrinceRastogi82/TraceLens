@@ -1,5 +1,7 @@
-import { createServer } from "node:http";
+import { createServer, type ServerResponse } from "node:http";
 import { query } from "./clickhouse";
+import { getOverview, toSummary } from "./overview";
+import { buildSearchSql, parseSearch, type TraceSummaryRaw } from "./search";
 import { buildTrace, type SpanRaw } from "./tree";
 
 const PORT = Number(process.env.API_PORT ?? 4320);
@@ -15,10 +17,11 @@ WHERE trace_id = {id:String}
 ORDER BY start_time
 LIMIT ${MAX_SPANS}`;
 
-function send(res: import("node:http").ServerResponse, status: number, body: unknown) {
+// Writes a JSON reply with a status code.
+function send(res: ServerResponse, status: number, body: unknown) {
     res.writeHead(status, {
         "Content-Type": "application/json",
-        // Local dev only: lets the Vite page (another port) call this API.
+        // Local dev only: lets a page on another port call this API.
         "Access-Control-Allow-Origin": "*",
     });
     res.end(JSON.stringify(body));
@@ -33,6 +36,28 @@ const server = createServer(async (req, res) => {
         if (url.pathname === "/api/health") {
             await query("SELECT 1");
             return send(res, 200, { ok: true });
+        }
+
+        if (url.pathname === "/api/overview") {
+            // parseSearch also checks the range. Other filters in the URL are accepted but ignored here.
+            const parsed = parseSearch(url);
+            if (!parsed.ok) return send(res, 400, { error: parsed.error });
+            return send(res, 200, await getOverview(parsed.value.rangeSeconds));
+        }
+
+        if (url.pathname === "/api/traces") {
+            const parsed = parseSearch(url);
+            if (!parsed.ok) return send(res, 400, { error: parsed.error });
+            const p = parsed.value;
+            const { sql, params } = buildSearchSql(p);
+            const rows = await query<TraceSummaryRaw>(sql, params);
+            const hasMore = rows.length > p.limit; // we asked for limit + 1
+            return send(res, 200, {
+                limit: p.limit,
+                offset: p.offset,
+                has_more: hasMore,
+                traces: rows.slice(0, p.limit).map(toSummary),
+            });
         }
 
         const match = url.pathname.match(/^\/api\/traces\/([^/]+)$/);

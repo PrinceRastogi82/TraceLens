@@ -22,17 +22,74 @@ export interface Trace {
     spans: Span[];
 }
 
+export interface TraceSummary {
+    trace_id: string;
+    start_ns: string;
+    duration_ns: number;
+    span_count: number;
+    error_count: number;
+    services: string[];
+    root_name: string;
+}
+
+export interface SearchResult {
+    limit: number;
+    offset: number;
+    has_more: boolean;
+    traces: TraceSummary[];
+}
+
+export interface SearchQuery {
+    range: string;
+    service: string;
+    errorOnly: boolean;
+    minMs: string;
+    limit: number;
+    offset: number;
+}
+
+export interface Overview {
+    range_seconds: number;
+    traces: number;
+    error_traces: number;
+    error_rate: number | null; // null when there are no traces
+    p50_ns: number | null;
+    p95_ns: number | null;
+    p99_ns: number | null;
+    recent_errors: TraceSummary[];
+    query_ms: number;
+}
+
+// Reads the API's { error } message when there is one, otherwise the HTTP status.
+async function failure(res: Response): Promise<Error> {
+    let msg = `HTTP ${res.status}`;
+    try {
+        const body = (await res.json()) as { error?: string };
+        if (body.error) msg = body.error;
+    } catch {
+        // body was not JSON, keep the HTTP status
+    }
+    return new Error(msg);
+}
+
 export async function fetchTrace(id: string, signal?: AbortSignal): Promise<Trace> {
     const res = await fetch(`/api/traces/${encodeURIComponent(id)}`, { signal });
-    if (!res.ok) {
-        let msg = `HTTP ${res.status}`;
-        try {
-            const body = (await res.json()) as { error?: string };
-            if (body.error) msg = body.error;
-        } catch {
-            // body was not JSON, keep the HTTP status text
-        }
-        throw new Error(msg);
-    }
+    if (!res.ok) throw await failure(res);
     return (await res.json()) as Trace;
+}
+
+export async function searchTraces(q: SearchQuery, signal?: AbortSignal): Promise<SearchResult> {
+    const params = new URLSearchParams({ range: q.range, limit: String(q.limit), offset: String(q.offset) });
+    if (q.service.trim() !== "") params.set("service", q.service.trim());
+    if (q.errorOnly) params.set("error", "1");
+    if (q.minMs.trim() !== "") params.set("min_ms", q.minMs.trim());
+    const res = await fetch(`/api/traces?${params.toString()}`, { signal });
+    if (!res.ok) throw await failure(res);
+    return (await res.json()) as SearchResult;
+}
+
+export async function fetchOverview(range: string, signal?: AbortSignal): Promise<Overview> {
+    const res = await fetch(`/api/overview?range=${encodeURIComponent(range)}`, { signal });
+    if (!res.ok) throw await failure(res);
+    return (await res.json()) as Overview;
 }
