@@ -4,24 +4,15 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>TraceLens</title>
-    <style>
-      :root { --bg:#fff; --fg:#1a1a1a; --muted:#6b7280; --line:#e5e7eb; --bar:#3b82f6; --err:#dc2626; --panel:#f9fafb; }
-      @media (prefers-color-scheme: dark) {
-        :root { --bg:#111418; --fg:#e5e7eb; --muted:#9ca3af; --line:#2a2f37; --bar:#60a5fa; --err:#f87171; --panel:#181c22; }
+    <script>
+      // Runs before React so the page does not flash the wrong theme. Default is dark.
+      try {
+        var t = localStorage.getItem("tracelens-theme");
+        document.documentElement.dataset.theme = t === "light" ? "light" : "dark";
+      } catch (e) {
+        document.documentElement.dataset.theme = "dark";
       }
-      body { margin:0; padding:16px; background:var(--bg); color:var(--fg); font:14px system-ui, sans-serif; }
-      input { font:inherit; padding:6px 8px; width:340px; background:var(--panel); color:var(--fg); border:1px solid var(--line); border-radius:4px; }
-      button { font:inherit; padding:6px 12px; cursor:pointer; }
-      .muted { color:var(--muted); }
-      .error { color:var(--err); }
-      .row { display:flex; align-items:center; border-bottom:1px solid var(--line); cursor:pointer; height:26px; }
-      .row:hover { background:var(--panel); }
-      .label { width:320px; flex:none; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
-      .track { position:relative; flex:1; height:14px; }
-      .bar { position:absolute; top:0; height:14px; background:var(--bar); border-radius:2px; }
-      .bar.err { background:var(--err); }
-      .detail { background:var(--panel); padding:8px 12px; border-bottom:1px solid var(--line); font-family:monospace; font-size:12px; }
-    </style>
+    </script>
   </head>
   <body>
     <div id="root"></div>
