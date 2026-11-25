@@ -52,7 +52,42 @@
 - Seekha: rows_read ne index ka saboot diya (33x kam), par latency sirf 1.7x behtar hui (cache garam, fixed ~10 ms ka kharcha, ye andaaza hai).
 - Galti: is step mein koi badi galti nahi hui.
 
-Kiya: alag trace API banayi, parent-child se tree aur offset nikaala, 400/404/503 test kiye.
-Seekha: nayi folder ko apna package.json chahiye; npx ka dummy tsc aa sakta hai.
-Galti: ClickHouse band tha to health 503 aaya, pehle docker ps dekhna chahiye tha.
+## Step 11a: Real demo try (RAM problem)
+- Kiya: demo ka halka subset chalane ki koshish ki; RAM 92% tak gayi (Task Manager: VmmemWSL 3.6 GB, Brave 1.3 GB, VS Code 1 GB).
+- Seekha: docker compose stop poore project ke containers dikhata hai, isse "kaun se start hue" ka saboot nahi milta; 4 compose files milke 28 services hain; .wslconfig me memory cap ka idea mila (bana ya nahi, verify nahi hua).
+- Galti: --no-deps par bharosa kiya, docker ps se check nahi kiya; benchmark demo folder se chala diya (ERR_MODULE_NOT_FOUND), prompt ka folder dekhna chahiye tha.
 
+## Step 11b: Shape test and status_message
+- Kiya: bench/shape-test.ps1 (hand-made OTLP JSON, 5 spans) se parent-child, status_code aur status message check kiye; status_message column ALTER se jodi aur mapSpan.ts + schema me daali (1000 chars par truncate, ye andaza hai).
+- Seekha: root span ka parent_span_id dono forms (field gayab, "" explicit) me khali string store hota hai; attributes sab String ban jaate hain (int/bool/double type kho jaata hai); pehle table ALTER, phir code restart.
+- Galti: ALTER chalaye bina query chalayi to "Unknown identifier" aaya; pehle status message store hi nahi ho raha tha.
+
+## Step 12: Trace API
+- Kiya: alag trace API banayi, parent-child se tree aur offset nikaala, 400/404/503 test kiye.
+- Seekha: nayi folder ko apna package.json chahiye; npx ka dummy tsc aa sakta hai.
+- Galti: ClickHouse band tha to health 503 aaya, pehle docker ps dekhna chahiye tha.
+
+## Step 13: Waterfall UI
+- Kiya: Vite + React ka web folder banaya, trace API se waterfall dikhaya (3 spans, error span laal, click par "timeout" dikha).
+- Seekha: Vite proxy se dev me CORS nahi lagta; terminal ka folder galat ho to "Missing script" aata hai.
+- Galti: API terminal band thi to 502 aaya; pehle docker, API, phir Vite start karna chahiye.
+
+## Step 14: Layout + Tailwind
+- Kiya: Tailwind v4 (@tailwindcss/vite) aur react-router lagaya, sidebar with status badges (implemented / planned / unavailable), dark/light toggle, /traces/:id route banaya.
+- Seekha: Tailwind v4 me config file nahi, Vite plugin + CSS me @import "tailwindcss"; trace ka URL refresh karne par bhi wahi trace kholta hai.
+- Galti: Add-Content se .gitignore ki line chipak gayi (check-ignore se pata chala); npm run check root folder se chalaya (Missing script).
+
+## Step 15: Trace search
+- Kiya: GET /api/traces (range, service, error, min_ms, limit/offset) aur Trace Explorer table banayi, filters URL me rakhe.
+- Seekha: ek span-table se trace list GROUP BY trace_id se banti hai; limit+1 se has_more milta hai (total count nahi); errors-only filter UI me pass hua.
+- Galti: Vite start kiye bina browser me "refused to connect" dekha; baaki search tests (service, min duration, Back, Next, abc) aur 7d timing abhi verify nahi hue.
+
+## Step 15b: Real demo data check
+- Kiya: table me pehle se padi demo spans check ki (bench-* chhodke): 11,425 spans, 15 services; parent_span_id ki length sirf 0 ya 16; status_code sirf 0/1/2.
+- Seekha: real root bhi khali string hai (waterfall ka maanna sahi); 388 orphan spans (3.4%): frontend 190, frontend-proxy 107, recommendation 76, cart 10, flagd 4, checkout 1; wajah abhi pata nahi (missing services, lost spans ya browser parents, teeno guess).
+- Galti: pehle "real traffic kabhi test nahi hua" likha tha jabki data table me pehle se tha; purane rows me status_message khali hai kyunki column baad me jodi; Collector retry aur loss abhi bhi unverified.
+
+## Step 16: Overview
+- Kiya: /api/overview aur Overview page banaya (cards, recent errors, 380 ms single timing).
+- Seekha: mixed data me p50, p95, p99 teeno 12.0 ms aaye (wajah andaza hai: bench traces zyada, verify nahi); numbers ke saath data ka mix bhi dekhna padta hai.
+- Galti: bench + hand-made + demo data mix hone se numbers ka matlab nahi, ye pehle nahi socha; cross-check query (trace aur error trace count) abhi baaki hai.

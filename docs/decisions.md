@@ -19,3 +19,5 @@ Open: 2000 and 50 ms come from a 3-setting sweep, not tuning. Low-load latency a
 
 status.message stored as String column (status_message), truncated at 1000 chars (a guess, not measured).
 Attributes stay Map(String,String): int/bool/double types are lost; numeric filters need toInt32OrNull(attributes['key']).
+
+Overview: counts and p50/p95/p99 are over whole-trace duration, computed with quantileExact on the spans table. Mixed bench, hand-made and demo data makes the numbers meaningless; page says so. Needs a per-service view to separate them.
