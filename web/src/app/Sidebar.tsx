@@ -13,7 +13,7 @@ interface NavItem {
 const ITEMS: NavItem[] = [
     { to: "/", label: "Overview", status: "partial", end: true },
     { to: "/traces", label: "Traces", status: "implemented" },
-    { to: "/services", label: "Services", status: "planned" },
+    { to: "/services", label: "Services", status: "partial" },
     { to: "/deployments", label: "Deployments", status: "unavailable" },
     { to: "/regressions", label: "Regressions", status: "planned" },
     { to: "/root-cause", label: "Root cause", status: "planned" },
@@ -30,8 +30,7 @@ export function Sidebar({ theme, onToggleTheme }: { theme: Theme; onToggleTheme:
                         to={item.to}
                         end={item.end}
                         className={({ isActive }) =>
-                            `flex items-center justify-between gap-2 whitespace-nowrap rounded px-3 py-1.5 ${
-                                isActive ? "bg-app text-fg" : "text-muted hover:bg-app hover:text-fg"
+                            `flex items-center justify-between gap-2 whitespace-nowrap rounded px-3 py-1.5 ${isActive ? "bg-app text-fg" : "text-muted hover:bg-app hover:text-fg"
                             }`
                         }
                     >

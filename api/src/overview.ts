@@ -12,7 +12,8 @@ interface SummaryRaw {
 }
 
 // Turns text, number or null into a safe number (or null). Stops "NaN" reaching the screen.
-function toNum(v: string | number | null | undefined): number | null {
+// Exported because services.ts needs the same conversion.
+export function toNum(v: string | number | null | undefined): number | null {
     if (v === null || v === undefined) return null;
     const n = Number(v);
     return Number.isFinite(n) ? n : null;

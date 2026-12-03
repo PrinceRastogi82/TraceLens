@@ -60,6 +60,23 @@ export interface Overview {
     query_ms: number;
 }
 
+export interface ServiceStat {
+    service: string;
+    span_count: number;
+    trace_count: number;
+    error_spans: number;
+    error_rate: number | null; // share of spans that are errors, null when there are no spans
+    p50_ns: number | null; // per span, not per trace
+    p95_ns: number | null;
+}
+
+export interface ServicesData {
+    range_seconds: number;
+    truncated: boolean;
+    services: ServiceStat[];
+    query_ms: number;
+}
+
 // Reads the API's { error } message when there is one, otherwise the HTTP status.
 async function failure(res: Response): Promise<Error> {
     let msg = `HTTP ${res.status}`;
@@ -92,4 +109,10 @@ export async function fetchOverview(range: string, signal?: AbortSignal): Promis
     const res = await fetch(`/api/overview?range=${encodeURIComponent(range)}`, { signal });
     if (!res.ok) throw await failure(res);
     return (await res.json()) as Overview;
+}
+
+export async function fetchServices(range: string, signal?: AbortSignal): Promise<ServicesData> {
+    const res = await fetch(`/api/services?range=${encodeURIComponent(range)}`, { signal });
+    if (!res.ok) throw await failure(res);
+    return (await res.json()) as ServicesData;
 }

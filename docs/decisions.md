@@ -21,3 +21,8 @@ status.message stored as String column (status_message), truncated at 1000 chars
 Attributes stay Map(String,String): int/bool/double types are lost; numeric filters need toInt32OrNull(attributes['key']).
 
 Overview: counts and p50/p95/p99 are over whole-trace duration, computed with quantileExact on the spans table. Mixed bench, hand-made and demo data makes the numbers meaningless; page says so. Needs a per-service view to separate them.
+
+Services: per-service stats over spans (count, distinct traces, error spans, p50/p95 span duration). Duration is per span, not per trace. bench-* services are hidden on screen by default using the name prefix, which is only our own naming convention.
+
+- Services page: latency per-span hai (Overview ka latency per-trace hai). bench-* services default se hidden, checkbox se dikhti hain.
+- Services status: PARTIAL. Counts synthetic data pe dikhe aur sahi lage, lekin ClickHouse se cross-check nahi kiya. p50/p95 unverified (bench ke saare spans 5 ms hain). Dependency map abhi nahi bana.

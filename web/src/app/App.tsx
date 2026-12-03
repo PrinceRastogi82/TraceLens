@@ -1,6 +1,7 @@
 import { Route, Routes } from "react-router-dom";
 import { Overview } from "../pages/Overview";
 import { Placeholder } from "../pages/Placeholder";
+import { Services } from "../pages/Services";
 import { TraceDetail } from "../pages/TraceDetail";
 import { TraceExplorer } from "../pages/TraceExplorer";
 import { Layout } from "./Layout";
@@ -12,16 +13,7 @@ export function App() {
                 <Route index element={<Overview />} />
                 <Route path="traces" element={<TraceExplorer />} />
                 <Route path="traces/:id" element={<TraceDetail />} />
-                <Route
-                    path="services"
-                    element={
-                        <Placeholder
-                            title="Services"
-                            status="planned"
-                            needs={["New API endpoint GET /api/services (per-service counts, error rate, latency, call edges)"]}
-                        />
-                    }
-                />
+                <Route path="services" element={<Services />} />
                 <Route
                     path="deployments"
                     element={

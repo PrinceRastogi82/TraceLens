@@ -2,6 +2,7 @@ import { createServer, type ServerResponse } from "node:http";
 import { query } from "./clickhouse";
 import { getOverview, toSummary } from "./overview";
 import { buildSearchSql, parseSearch, type TraceSummaryRaw } from "./search";
+import { getServices } from "./services";
 import { buildTrace, type SpanRaw } from "./tree";
 
 const PORT = Number(process.env.API_PORT ?? 4320);
@@ -43,6 +44,13 @@ const server = createServer(async (req, res) => {
             const parsed = parseSearch(url);
             if (!parsed.ok) return send(res, 400, { error: parsed.error });
             return send(res, 200, await getOverview(parsed.value.rangeSeconds));
+        }
+
+        if (url.pathname === "/api/services") {
+            // Same range check as overview; only the range is used.
+            const parsed = parseSearch(url);
+            if (!parsed.ok) return send(res, 400, { error: parsed.error });
+            return send(res, 200, await getServices(parsed.value.rangeSeconds));
         }
 
         if (url.pathname === "/api/traces") {

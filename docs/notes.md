@@ -91,3 +91,7 @@
 - Kiya: /api/overview aur Overview page banaya (cards, recent errors, 380 ms single timing).
 - Seekha: mixed data me p50, p95, p99 teeno 12.0 ms aaye (wajah andaza hai: bench traces zyada, verify nahi); numbers ke saath data ka mix bhi dekhna padta hai.
 - Galti: bench + hand-made + demo data mix hone se numbers ka matlab nahi, ye pehle nahi socha; cross-check query (trace aur error trace count) abhi baaki hai.
+
+## Step 17: Services page
+Kiya: /api/services aur Services page banaya (span count, trace count, error %, p50/p95), bench-* ko checkbox se hide kiya.
+Seekha: ek GROUP BY service query se poori service list banti hai; span ki duration me uske child calls ka time bhi hota hai.
