@@ -110,3 +110,8 @@ Galti: parseSearch ka param naam dekhe bina range=7d guess kiya; chal gaya, par 
 Kiya: Services page pe "Calls between services" table banayi (alag state, alag fetch), bench-* checkbox se hide hoti hai.
 Seekha: do alag requests ke liye alag state rakho, taaki ek fail ho to doosri table na gire.
 Galti: Vite wale terminal mein npm run check chala diya, server band ho gaya; Vite ka terminal alag rakho.
+
+## Step 21: Collector crash fix + real edges
+Kiya: otel-collector crash-loop theek kiya (extras ki traces list mein purana otlp_grpc/jaeger hata diya), phir real traffic se Services page pe edges dekhe.
+Seekha: extras ki exporters list base config ki list ko replace karti hai, isliye usme sirf wahi naam hon jo base mein defined hain.
+Galti: demo ka config version badal chuka tha aur maine purani extras file check kiye bina chalayi; pehle docker logs dekhna chahiye tha.
