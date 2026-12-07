@@ -1,5 +1,5 @@
 import { createServer } from "node:http";
-import { mapSpan, type SpanRow } from "./mapSpan";
+import { mapSpan, getResourceAttr, type SpanRow } from "./mapSpan"; // NEW: getResourceAttr
 import { enqueue } from "./batcher";
 import { stats, drop } from "./stats";
 
@@ -16,9 +16,12 @@ function collectRows(payload: any): SpanRow[] {
   const rows: SpanRow[] = [];
   for (const rs of payload.resourceSpans ?? []) {
     const service = getServiceName(rs.resource);
+    // NEW: version is read once per resource (not per span), because every span in this
+    // resource block belongs to the same running service. "" when the sender sends none.
+    const version = getResourceAttr(rs.resource?.attributes, "service.version");
     for (const ss of rs.scopeSpans ?? []) {
       for (const span of ss.spans ?? []) {
-        rows.push(mapSpan(span, service));
+        rows.push(mapSpan(span, service, version));
       }
     }
   }

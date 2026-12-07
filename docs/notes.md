@@ -115,3 +115,8 @@ Galti: Vite wale terminal mein npm run check chala diya, server band ho gaya; Vi
 Kiya: otel-collector crash-loop theek kiya (extras ki traces list mein purana otlp_grpc/jaeger hata diya), phir real traffic se Services page pe edges dekhe.
 Seekha: extras ki exporters list base config ki list ko replace karti hai, isliye usme sirf wahi naam hon jo base mein defined hain.
 Galti: demo ka config version badal chuka tha aur maine purani extras file check kiye bina chalayi; pehle docker logs dekhna chahiye tha.
+
+## Step 22: service.version store karna
+Kiya: service_version column (ALTER) joda, mapSpan.ts aur index.ts mein resource se service.version padha.
+Seekha: version resource attribute hota hai, span attribute nahi, isliye span ke attributes mein khaali aata tha; resource ke level par ek baar padhna kaafi hai.
+Galti: nahi hui, par pehle check kiya ki purana attribute khaali tha (andaza sahi nikla).

@@ -4,6 +4,7 @@ CREATE TABLE spans
     span_id String,
     parent_span_id String,
     service LowCardinality(String),
+    service_version LowCardinality(String) DEFAULT '',
     name LowCardinality(String),
     start_time DateTime64(9),
     duration_ns UInt64,

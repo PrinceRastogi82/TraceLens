@@ -3,6 +3,7 @@ export interface SpanRow {
     span_id: string;
     parent_span_id: string;
     service: string;
+    service_version: string; // NEW: from the resource attribute service.version, "" when the sender gives none
     name: string;
     start_time: string;
     duration_ns: string;
@@ -38,13 +39,23 @@ function toAttributes(list: any[] | undefined): Record<string, string> {
     return out;
 }
 
+// NEW: reads one string attribute (like service.version) from a resource attribute list.
+// Returns "" when the key is missing, so old senders without a version still work.
+export function getResourceAttr(list: any[] | undefined, key: string): string {
+    for (const attr of list ?? []) {
+        if (attr.key === key) return String(attr.value?.stringValue ?? "");
+    }
+    return "";
+}
+
 function toDateTime64(unixNano: bigint): string {
     const secs = unixNano / 1000000000n;
     const nanos = unixNano % 1000000000n;
     return `${secs}.${nanos.toString().padStart(9, "0")}`;
 }
 
-export function mapSpan(span: any, service: string): SpanRow {
+// serviceVersion is optional, so the old two-argument calls still compile and store "".
+export function mapSpan(span: any, service: string, serviceVersion: string = ""): SpanRow {
     const start = BigInt(span.startTimeUnixNano);
     const end = BigInt(span.endTimeUnixNano);
     return {
@@ -52,6 +63,7 @@ export function mapSpan(span: any, service: string): SpanRow {
         span_id: span.spanId,
         parent_span_id: span.parentSpanId ?? "",
         service,
+        service_version: serviceVersion,
         name: span.name,
         start_time: toDateTime64(start),
         duration_ns: (end - start).toString(),
