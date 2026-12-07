@@ -3,6 +3,7 @@ import { query } from "./clickhouse";
 import { getOverview, toSummary } from "./overview";
 import { buildSearchSql, parseSearch, type TraceSummaryRaw } from "./search";
 import { getServices } from "./services";
+import { getDependencies } from "./dependencies"; // NEW
 import { buildTrace, type SpanRaw } from "./tree";
 
 const PORT = Number(process.env.API_PORT ?? 4320);
@@ -51,6 +52,13 @@ const server = createServer(async (req, res) => {
             const parsed = parseSearch(url);
             if (!parsed.ok) return send(res, 400, { error: parsed.error });
             return send(res, 200, await getServices(parsed.value.rangeSeconds));
+        }
+
+        // NEW: service-to-service call edges, same range check as services.
+        if (url.pathname === "/api/dependencies") {
+            const parsed = parseSearch(url);
+            if (!parsed.ok) return send(res, 400, { error: parsed.error });
+            return send(res, 200, await getDependencies(parsed.value.rangeSeconds));
         }
 
         if (url.pathname === "/api/traces") {

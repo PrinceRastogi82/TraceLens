@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import { fetchServices, type ServicesData } from "../api";
+import { fetchDependencies, fetchServices, type DependenciesData, type ServicesData } from "../api";
 import { StatusBadge } from "../components/StatusBadge";
 import { fmtDuration, fmtPercent } from "../format";
 
@@ -23,6 +23,10 @@ export function Services() {
     const [error, setError] = useState<string | null>(null);
     const [loading, setLoading] = useState(true);
 
+    // NEW: dependency edges have their own state, so a failure here does not hide the services table.
+    const [deps, setDeps] = useState<DependenciesData | null>(null);
+    const [depsError, setDepsError] = useState<string | null>(null);
+
     useEffect(() => {
         const ctrl = new AbortController(); // cancels the request if the range changes quickly
         setLoading(true);
@@ -42,9 +46,32 @@ export function Services() {
         return () => ctrl.abort();
     }, [range]);
 
+    // NEW: second request for the call edges, same range, same cancel pattern.
+    useEffect(() => {
+        const ctrl = new AbortController();
+        setDepsError(null);
+        fetchDependencies(range, ctrl.signal)
+            .then((d) => {
+                if (!ctrl.signal.aborted) setDeps(d);
+            })
+            .catch((e) => {
+                if (ctrl.signal.aborted) return;
+                setDeps(null);
+                setDepsError(e instanceof Error ? e.message : "unknown error");
+            });
+        return () => ctrl.abort();
+    }, [range]);
+
     const all = data?.services ?? [];
     const shown = hideBench ? all.filter((s) => !s.service.startsWith(BENCH_PREFIX)) : all;
     const hiddenCount = all.length - shown.length;
+
+    // NEW: an edge counts as synthetic if either end is a bench-* service.
+    const allEdges = deps?.edges ?? [];
+    const shownEdges = hideBench
+        ? allEdges.filter((e) => !e.caller.startsWith(BENCH_PREFIX) && !e.callee.startsWith(BENCH_PREFIX))
+        : allEdges;
+    const hiddenEdges = allEdges.length - shownEdges.length;
 
     return (
         <div>
@@ -71,7 +98,8 @@ export function Services() {
             <p className="mb-4 max-w-3xl rounded border border-line p-3 text-muted">
                 Durations are per span (one operation), not per trace. A span includes the time of the calls it makes, so a
                 caller such as frontend looks slow when something it calls is slow. Error % is the share of spans with an
-                error status. The dependency map is not built yet.
+                error status. The call table below is built from parent-child spans in different services; there is no graph
+                yet, and calls whose parent span is missing are not counted.
             </p>
 
             {error && (
@@ -143,6 +171,59 @@ export function Services() {
                     {hiddenCount > 0 && `${hiddenCount} bench-* service(s) hidden. `}
                     {data.truncated && "List was cut at 200 services. "}
                     Computed in {data.query_ms} ms (single measurement, not a benchmark).
+                </p>
+            )}
+
+            {/* NEW: calls between services (caller -> callee) */}
+            <h2 className="mb-2 mt-8 text-base font-semibold">Calls between services</h2>
+
+            {depsError && (
+                <div className="mb-4 rounded border border-danger/60 p-3">
+                    <p className="error">{depsError}</p>
+                </div>
+            )}
+
+            {deps && allEdges.length === 0 && <p className="text-muted">No calls between different services in this range.</p>}
+
+            {deps && allEdges.length > 0 && shownEdges.length === 0 && (
+                <p className="text-muted">Only bench-* calls exist in this range. Untick the box above to see them.</p>
+            )}
+
+            {deps && shownEdges.length > 0 && (
+                <div className="overflow-x-auto">
+                    <table className="w-full min-w-[520px] border-collapse text-left">
+                        <thead>
+                            <tr className="border-b border-line text-muted">
+                                <th className="py-1.5 pr-3 font-normal">Caller</th>
+                                <th className="py-1.5 pr-3 font-normal">Callee</th>
+                                <th className="py-1.5 pr-3 text-right font-normal">Calls</th>
+                                <th className="py-1.5 pr-3 text-right font-normal">Errors</th>
+                                <th className="py-1.5 text-right font-normal">Error %</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {shownEdges.map((e) => (
+                                // caller + callee is unique per row (the API groups by this pair)
+                                <tr key={`${e.caller}>${e.callee}`} className="border-b border-line hover:bg-panel">
+                                    <td className="py-1.5 pr-3">{e.caller}</td>
+                                    <td className="py-1.5 pr-3">{e.callee}</td>
+                                    <td className="py-1.5 pr-3 text-right">{e.calls.toLocaleString()}</td>
+                                    <td className={`py-1.5 pr-3 text-right ${e.errors > 0 ? "text-danger" : "text-muted"}`}>
+                                        {e.errors.toLocaleString()}
+                                    </td>
+                                    <td className="py-1.5 text-right">{fmtPercent(e.error_rate)}</td>
+                                </tr>
+                            ))}
+                        </tbody>
+                    </table>
+                </div>
+            )}
+
+            {deps && (
+                <p className="mt-4 text-xs text-muted">
+                    {hiddenEdges > 0 && `${hiddenEdges} bench-* call(s) hidden. `}
+                    {deps.truncated && "List was cut at 500 edges. "}
+                    Computed in {deps.query_ms} ms (single measurement, not a benchmark).
                 </p>
             )}
         </div>

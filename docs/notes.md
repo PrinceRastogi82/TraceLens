@@ -95,3 +95,18 @@
 ## Step 17: Services page
 Kiya: /api/services aur Services page banaya (span count, trace count, error %, p50/p95), bench-* ko checkbox se hide kiya.
 Seekha: ek GROUP BY service query se poori service list banti hai; span ki duration me uske child calls ka time bhi hota hai.
+
+## Step 18: Dependency edges (SQL)
+Kiya: parent-child self-join se service edges nikale (caller, callee, calls, errors), bench data pe chalaya.
+Seekha: child.parent_span_id = parent.span_id aur same trace_id pe join karne se alag-service wale pairs hi edge bante hain.
+Galti: bench ko chain samjha, wo star nikla; multi-hop abhi untested hai.
+
+## Step 19: /api/dependencies
+Kiya: edge query ko api/src/dependencies.ts mein daala aur /api/dependencies route banaya; browser mein bench data pe check kiya.
+Seekha: join ke dono sides mein sirf zaroori columns select karo, kyunki right side RAM mein rehti hai.
+Galti: parseSearch ka param naam dekhe bina range=7d guess kiya; chal gaya, par guess hi tha.
+
+## Step 20: Calls table on Services page
+Kiya: Services page pe "Calls between services" table banayi (alag state, alag fetch), bench-* checkbox se hide hoti hai.
+Seekha: do alag requests ke liye alag state rakho, taaki ek fail ho to doosri table na gire.
+Galti: Vite wale terminal mein npm run check chala diya, server band ho gaya; Vite ka terminal alag rakho.

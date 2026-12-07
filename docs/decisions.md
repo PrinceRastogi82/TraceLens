@@ -26,3 +26,6 @@ Services: per-service stats over spans (count, distinct traces, error spans, p50
 
 - Services page: latency per-span hai (Overview ka latency per-trace hai). bench-* services default se hidden, checkbox se dikhti hain.
 - Services status: PARTIAL. Counts synthetic data pe dikhe aur sahi lage, lekin ClickHouse se cross-check nahi kiya. p50/p95 unverified (bench ke saare spans 5 ms hain). Dependency map abhi nahi bana.
+
+- Dependency edges: parent-child self-join, sirf alag-service pairs. Orphan spans ke edges miss hote hain. Join ki memory aur time unmeasured.
+

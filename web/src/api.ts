@@ -77,6 +77,23 @@ export interface ServicesData {
     query_ms: number;
 }
 
+// NEW: one service-to-service call edge (caller -> callee).
+export interface DependencyEdge {
+    caller: string;
+    callee: string;
+    calls: number;
+    errors: number; // calls whose callee span had an error status
+    error_rate: number | null; // null when calls is 0
+}
+
+// NEW: reply of GET /api/dependencies.
+export interface DependenciesData {
+    range_seconds: number;
+    truncated: boolean; // true when the API cut the list at 500 edges
+    edges: DependencyEdge[];
+    query_ms: number;
+}
+
 // Reads the API's { error } message when there is one, otherwise the HTTP status.
 async function failure(res: Response): Promise<Error> {
     let msg = `HTTP ${res.status}`;
@@ -115,4 +132,11 @@ export async function fetchServices(range: string, signal?: AbortSignal): Promis
     const res = await fetch(`/api/services?range=${encodeURIComponent(range)}`, { signal });
     if (!res.ok) throw await failure(res);
     return (await res.json()) as ServicesData;
+}
+
+// NEW: same pattern as fetchServices. The abort signal cancels the request when the range changes.
+export async function fetchDependencies(range: string, signal?: AbortSignal): Promise<DependenciesData> {
+    const res = await fetch(`/api/dependencies?range=${encodeURIComponent(range)}`, { signal });
+    if (!res.ok) throw await failure(res);
+    return (await res.json()) as DependenciesData;
 }
