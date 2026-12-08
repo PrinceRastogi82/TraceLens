@@ -30,3 +30,5 @@ Services: per-service stats over spans (count, distinct traces, error spans, p50
 - Dependency edges: parent-child self-join, sirf alag-service pairs. Orphan spans ke edges miss hote hain. Join ki memory aur time unmeasured.
 
 - service.version resource se alag column (LowCardinality) mein store hota hai. Purane rows mein khaali. Demo mein sab services ka version 3.1.0 hai, isliye deploy changes Phase 3 harness simulate karega.
+
+- Detector operation (span name) level par dekhega, sirf service level par nahi: cartFailure ka asar sirf cart ke EmptyCart span mein dikha, service error rate 0.1% raha.

@@ -125,3 +125,13 @@ Galti: nahi hui, par pehle check kiya ki purana attribute khaali tha (andaza sah
 Kiya: bench/faults/inject.ts (flagd flag badalta hai, ground truth faults.json mein likhta hai) aur traffic.ts (khud cart+checkout traffic bhejta hai) banaye; paymentFailure=100% pe baseline 0/1480 vs fault 214/216 error spans.
 Seekha: load-generator checkout tak kam pahunchta tha, isliye apna traffic script chahiye; fault ke baad total spans ghat jaate hain, to rate dekhna hoga, count nahi.
 Galti: pehle manual flag tests mein file save kiye bina fault test kiya; aur recommendation/cart flags pe waqt gaya, jabki payment flag clean tha.
+
+## Step 24: Detector v1
+Kiya: bench/detect.ts banaya, har fault run mein (service, operation) ke error rate ka farq nikala, ground truth se match kiya; top-1 0/4, top-3 3/4 (tuning set).
+Seekha: sabse bahar ki service (frontend-proxy) har error upar tak dikhati hai, isliye sirf rate se cause aur symptom alag nahi hote.
+Galti: socha tha service level error rate kaafi hoga; cart ka asar sirf EmptyCart operation mein tha.
+
+## Step 25: Leaf-error fix
+Kiya: detect.ts mein sirf wo error ginay jinke neeche koi error-child nahi; top-1 0/4 se 2/4, top-3 3/4 (tuning set).
+Seekha: outer service (frontend-proxy) ka error neeche wale ka symptom hai, leaf errors se blame neeche jaata hai.
+Galti: pehla unusable run faults.json mein reh gaya, detector ke count ko kharab karta hai.
