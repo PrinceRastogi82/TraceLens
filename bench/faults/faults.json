@@ -50,5 +50,37 @@
       }
     },
     "data": "synthetic traffic script on the real demo, simulated fault via flagd"
+  },
+  {
+    "flag": "paymentFailure",
+    "variant": "25%",
+    "culprit_service": "payment",
+    "baseline_start_ms": 1796728087279,
+    "baseline_end_ms": 1796728267344,
+    "fault_start_ms": 1796728286312,
+    "fault_end_ms": 1796728466554,
+    "observed": {
+      "baseline": {
+        "errors": 0,
+        "total": 1250
+      },
+      "fault": {
+        "errors": 412,
+        "total": 1618
+      }
+    },
+    "traffic": {
+      "baseline": {
+        "checkout_ok": 625,
+        "checkout_fail": 0,
+        "cart_fail": 0
+      },
+      "fault": {
+        "checkout_ok": 601,
+        "checkout_fail": 206,
+        "cart_fail": 0
+      }
+    },
+    "data": "synthetic traffic script on the real demo, simulated fault via flagd"
   }
 ]
