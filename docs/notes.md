@@ -135,3 +135,8 @@ Galti: socha tha service level error rate kaafi hoga; cart ka asar sirf EmptyCar
 Kiya: detect.ts mein sirf wo error ginay jinke neeche koi error-child nahi; top-1 0/4 se 2/4, top-3 3/4 (tuning set).
 Seekha: outer service (frontend-proxy) ka error neeche wale ka symptom hai, leaf errors se blame neeche jaata hai.
 Galti: pehla unusable run faults.json mein reh gaya, detector ke count ko kharab karta hai.
+
+## Step 26: Skip rule
+Kiya: detect.ts mein skip rule joda: culprit ke 50 se kam spans wale run ginti se bahar; used 3, skipped 1, top-1 2/3, top-3 3/3 (tuning set).
+Seekha: unusable run ko haath se delete karne ki jagah detector mein rule rakha, taaki ground truth file script ki hi rahe.
+Galti: 50 ka threshold inject.ts aur detect.ts dono mein alag likha hai, ek jagah hona chahiye.

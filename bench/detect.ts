@@ -1,11 +1,12 @@
-// Detector v2: same as v1, but an error only counts if none of its child spans is also an error
-// ("leaf errors"). This pushes blame from outer services (frontend-proxy) down to where the error starts.
+// Detector v3: same as v2 (leaf errors only), plus a skip rule: a run whose culprit service has
+// too few spans in the baseline or fault window is not usable, so it is skipped and not counted.
 // Run from the ingest folder. ClickHouse must be running. Read-only, changes no data.
 import { readFileSync } from "node:fs";
 
 const CH_URL = process.env.CH_URL ?? "http://localhost:8123/";
 const FAULTS_FILE = "..\\bench\\faults\\faults.json"; // relative to the ingest folder
 const MIN_SPANS = 10; // guess, not tuned: ignore operations with too few spans in the fault window (noise)
+const MIN_RUN_SPANS = 50; // NEW: guess, same threshold inject.ts warns about. Below this the run is unusable.
 
 interface Row { service: string; name: string; errors: number; total: number }
 
@@ -40,13 +41,29 @@ async function windowRows(fromMs: number, toMs: number): Promise<Row[]> {
 
 const key = (r: Row) => `${r.service}\u0000${r.name}`;
 
+// NEW: total spans of one service in a window (sum over its operations).
+const serviceTotal = (rows: Row[], service: string) =>
+    rows.filter((r) => r.service === service).reduce((sum, r) => sum + r.total, 0);
+
 async function main() {
     const runs: any[] = JSON.parse(readFileSync(FAULTS_FILE, "utf8"));
-    let top1 = 0, top3 = 0;
+    let top1 = 0, top3 = 0, used = 0, skipped = 0;
 
     for (const run of runs) {
-        const base = new Map((await windowRows(run.baseline_start_ms, run.baseline_end_ms)).map((r) => [key(r), r]));
+        const baseRows = await windowRows(run.baseline_start_ms, run.baseline_end_ms);
         const fault = await windowRows(run.fault_start_ms, run.fault_end_ms);
+
+        // NEW: skip rule. Compare the culprit's span counts with the threshold before ranking anything.
+        const bTotal = serviceTotal(baseRows, run.culprit_service);
+        const fTotal = serviceTotal(fault, run.culprit_service);
+        if (bTotal < MIN_RUN_SPANS || fTotal < MIN_RUN_SPANS) {
+            skipped++;
+            console.log(`\n${run.flag}=${run.variant}  culprit=${run.culprit_service}  -> SKIPPED (spans: baseline ${bTotal}, fault ${fTotal}, need ${MIN_RUN_SPANS})`);
+            continue;
+        }
+        used++;
+
+        const base = new Map(baseRows.map((r) => [key(r), r]));
 
         // Score = fault leaf-error rate minus baseline leaf-error rate. Missing in baseline counts as rate 0.
         const scored = fault
@@ -71,7 +88,9 @@ async function main() {
             console.log(`   ${s.service.padEnd(16)} ${s.name.slice(0, 40).padEnd(42)} +${(100 * s.score).toFixed(1)} pts`);
         }
     }
-    console.log(`\ntop-1: ${top1}/${runs.length}   top-3: ${top3}/${runs.length}`);
+    // CHANGED: counts are over used runs only, skipped runs are reported separately.
+    console.log(`\nused ${used} runs, skipped ${skipped}`);
+    console.log(`top-1: ${top1}/${used}   top-3: ${top3}/${used}`);
     console.log("These runs are the tuning set. This is NOT the final accuracy number.");
 }
 
