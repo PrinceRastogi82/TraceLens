@@ -114,5 +114,321 @@
       }
     },
     "data": "synthetic traffic script on the real demo, simulated fault via flagd"
+  },
+  {
+    "flag": "adFailure",
+    "variant": "on",
+    "culprit_service": "ad",
+    "baseline_start_ms": 1796738434719,
+    "baseline_end_ms": 1796738617212,
+    "fault_start_ms": 1796738638029,
+    "fault_end_ms": 1796739677622,
+    "observed": {
+      "baseline": {
+        "errors": 1,
+        "total": 19
+      },
+      "fault": {
+        "errors": 0,
+        "total": 6
+      }
+    },
+    "traffic": {
+      "baseline": {
+        "checkout_ok": 198,
+        "checkout_fail": 0,
+        "cart_fail": 0
+      },
+      "fault": {
+        "checkout_ok": 32,
+        "checkout_fail": 1,
+        "cart_fail": 1
+      }
+    },
+    "data": "synthetic traffic script on the real demo, simulated fault via flagd"
+  },
+  {
+    "flag": "adFailure",
+    "variant": "on",
+    "culprit_service": "ad",
+    "baseline_start_ms": 1796758288881,
+    "baseline_end_ms": 1796758471738,
+    "fault_start_ms": 1796758488972,
+    "fault_end_ms": 1796758671820,
+    "observed": {
+      "baseline": {
+        "errors": 0,
+        "total": 0
+      },
+      "fault": {
+        "errors": 0,
+        "total": 0
+      }
+    },
+    "traffic": {
+      "baseline": {
+        "checkout_ok": 0,
+        "checkout_fail": 24,
+        "cart_fail": 0
+      },
+      "fault": {
+        "checkout_ok": 0,
+        "checkout_fail": 24,
+        "cart_fail": 0
+      }
+    },
+    "data": "synthetic traffic script on the real demo, simulated fault via flagd"
+  },
+  {
+    "flag": "adFailure",
+    "variant": "on",
+    "culprit_service": "ad",
+    "baseline_start_ms": 1796759002884,
+    "baseline_end_ms": 1796759183660,
+    "fault_start_ms": 1796759199857,
+    "fault_end_ms": 1796759382283,
+    "observed": {
+      "baseline": {
+        "errors": 0,
+        "total": 0
+      },
+      "fault": {
+        "errors": 0,
+        "total": 0
+      }
+    },
+    "traffic": {
+      "baseline": {
+        "checkout_ok": 83,
+        "checkout_fail": 0,
+        "cart_fail": 0,
+        "ads_ok": 83,
+        "ads_fail": 0
+      },
+      "fault": {
+        "checkout_ok": 74,
+        "checkout_fail": 0,
+        "cart_fail": 0,
+        "ads_ok": 74,
+        "ads_fail": 0
+      }
+    },
+    "data": "synthetic traffic script on the real demo, simulated fault via flagd"
+  },
+  {
+    "flag": "productCatalogFailure",
+    "variant": "on",
+    "culprit_service": "product-catalog",
+    "baseline_start_ms": 1796759656332,
+    "baseline_end_ms": 1796759844981,
+    "fault_start_ms": 1796759861114,
+    "fault_end_ms": 1796760047010,
+    "observed": {
+      "baseline": {
+        "errors": 0,
+        "total": 0
+      },
+      "fault": {
+        "errors": 0,
+        "total": 0
+      }
+    },
+    "traffic": {
+      "baseline": {
+        "checkout_ok": 25,
+        "checkout_fail": 0,
+        "cart_fail": 0,
+        "product_ok": 50,
+        "product_fail": 0
+      },
+      "fault": {
+        "checkout_ok": 31,
+        "checkout_fail": 0,
+        "cart_fail": 0,
+        "product_ok": 62,
+        "product_fail": 0
+      }
+    },
+    "data": "synthetic traffic script on the real demo, simulated fault via flagd"
+  },
+  {
+    "flag": "productCatalogFailure",
+    "variant": "on",
+    "culprit_service": "product-catalog",
+    "baseline_start_ms": 1796760650527,
+    "baseline_end_ms": 1796760850621,
+    "fault_start_ms": 1796760866694,
+    "fault_end_ms": 1796761065190,
+    "observed": {
+      "baseline": {
+        "errors": 0,
+        "total": 184
+      },
+      "fault": {
+        "errors": 0,
+        "total": 168
+      }
+    },
+    "traffic": {
+      "baseline": {
+        "checkout_ok": 21,
+        "checkout_fail": 2,
+        "cart_fail": 0,
+        "product_ok": 46,
+        "product_fail": 0
+      },
+      "fault": {
+        "checkout_ok": 16,
+        "checkout_fail": 5,
+        "cart_fail": 0,
+        "product_ok": 42,
+        "product_fail": 0
+      }
+    },
+    "data": "synthetic traffic script on the real demo, simulated fault via flagd"
+  },
+  {
+    "flag": "paymentFailure",
+    "variant": "50%",
+    "culprit_service": "payment",
+    "baseline_start_ms": 1796761275786,
+    "baseline_end_ms": 1796761474282,
+    "fault_start_ms": 1796761491128,
+    "fault_end_ms": 1796761688409,
+    "observed": {
+      "baseline": {
+        "errors": 0,
+        "total": 40
+      },
+      "fault": {
+        "errors": 12,
+        "total": 34
+      }
+    },
+    "traffic": {
+      "baseline": {
+        "checkout_ok": 16,
+        "checkout_fail": 4,
+        "cart_fail": 0,
+        "product_ok": 40,
+        "product_fail": 0
+      },
+      "fault": {
+        "checkout_ok": 0,
+        "checkout_fail": 15,
+        "cart_fail": 0,
+        "product_ok": 30,
+        "product_fail": 0
+      }
+    },
+    "data": "synthetic traffic script on the real demo, simulated fault via flagd"
+  },
+  {
+    "flag": "cartFailure",
+    "variant": "100%",
+    "culprit_service": "cart",
+    "baseline_start_ms": 1796762041807,
+    "baseline_end_ms": 1796762258600,
+    "fault_start_ms": 1796762275724,
+    "fault_end_ms": 1796762456755,
+    "observed": {
+      "baseline": {
+        "errors": 0,
+        "total": 155
+      },
+      "fault": {
+        "errors": 1,
+        "total": 112
+      }
+    },
+    "traffic": {
+      "baseline": {
+        "checkout_ok": 0,
+        "checkout_fail": 10,
+        "cart_fail": 0,
+        "product_ok": 7,
+        "product_fail": 13
+      },
+      "fault": {
+        "checkout_ok": 0,
+        "checkout_fail": 8,
+        "cart_fail": 0,
+        "product_ok": 0,
+        "product_fail": 16
+      }
+    },
+    "data": "synthetic traffic script on the real demo, simulated fault via flagd"
+  },
+  {
+    "flag": "paymentFailure",
+    "variant": "50%",
+    "culprit_service": "payment",
+    "baseline_start_ms": 1796763353296,
+    "baseline_end_ms": 1796763544479,
+    "fault_start_ms": 1796763563415,
+    "fault_end_ms": 1796763777379,
+    "observed": {
+      "baseline": {
+        "errors": 0,
+        "total": 96
+      },
+      "fault": {
+        "errors": 6,
+        "total": 18
+      }
+    },
+    "traffic": {
+      "baseline": {
+        "checkout_ok": 36,
+        "checkout_fail": 15,
+        "cart_fail": 0,
+        "product_ok": 102,
+        "product_fail": 0
+      },
+      "fault": {
+        "checkout_ok": 0,
+        "checkout_fail": 12,
+        "cart_fail": 0,
+        "product_ok": 12,
+        "product_fail": 12
+      }
+    },
+    "data": "synthetic traffic script on the real demo, simulated fault via flagd"
+  },
+  {
+    "flag": "paymentFailure",
+    "variant": "50%",
+    "culprit_service": "payment",
+    "baseline_start_ms": 1796764057040,
+    "baseline_end_ms": 1796764238200,
+    "fault_start_ms": 1796764256632,
+    "fault_end_ms": 1796764437835,
+    "observed": {
+      "baseline": {
+        "errors": 0,
+        "total": 10
+      },
+      "fault": {
+        "errors": 4,
+        "total": 12
+      }
+    },
+    "traffic": {
+      "baseline": {
+        "checkout_ok": 0,
+        "checkout_fail": 8,
+        "cart_fail": 0,
+        "product_ok": 0,
+        "product_fail": 16
+      },
+      "fault": {
+        "checkout_ok": 0,
+        "checkout_fail": 8,
+        "cart_fail": 0,
+        "product_ok": 0,
+        "product_fail": 16
+      }
+    },
+    "data": "synthetic traffic script on the real demo, simulated fault via flagd"
   }
 ]
