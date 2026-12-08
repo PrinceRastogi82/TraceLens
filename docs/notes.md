@@ -120,3 +120,8 @@ Galti: demo ka config version badal chuka tha aur maine purani extras file check
 Kiya: service_version column (ALTER) joda, mapSpan.ts aur index.ts mein resource se service.version padha.
 Seekha: version resource attribute hota hai, span attribute nahi, isliye span ke attributes mein khaali aata tha; resource ke level par ek baar padhna kaafi hai.
 Galti: nahi hui, par pehle check kiya ki purana attribute khaali tha (andaza sahi nikla).
+
+## Step 23: Fault harness (inject.ts + traffic.ts)
+Kiya: bench/faults/inject.ts (flagd flag badalta hai, ground truth faults.json mein likhta hai) aur traffic.ts (khud cart+checkout traffic bhejta hai) banaye; paymentFailure=100% pe baseline 0/1480 vs fault 214/216 error spans.
+Seekha: load-generator checkout tak kam pahunchta tha, isliye apna traffic script chahiye; fault ke baad total spans ghat jaate hain, to rate dekhna hoga, count nahi.
+Galti: pehle manual flag tests mein file save kiye bina fault test kiya; aur recommendation/cart flags pe waqt gaya, jabki payment flag clean tha.

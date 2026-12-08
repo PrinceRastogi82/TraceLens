@@ -1,0 +1,54 @@
+[
+  {
+    "flag": "paymentFailure",
+    "variant": "100%",
+    "culprit_service": "payment",
+    "baseline_start_ms": 1796724267533,
+    "baseline_end_ms": 1796724447534,
+    "fault_start_ms": 1796724468268,
+    "fault_end_ms": 1796724648284,
+    "observed": {
+      "baseline": {
+        "errors": 1,
+        "total": 5
+      },
+      "fault": {
+        "errors": 6,
+        "total": 8
+      }
+    },
+    "data": "real demo traffic, simulated fault via flagd"
+  },
+  {
+    "flag": "paymentFailure",
+    "variant": "100%",
+    "culprit_service": "payment",
+    "baseline_start_ms": 1796727547171,
+    "baseline_end_ms": 1796727727298,
+    "fault_start_ms": 1796727747675,
+    "fault_end_ms": 1796727968393,
+    "observed": {
+      "baseline": {
+        "errors": 0,
+        "total": 1480
+      },
+      "fault": {
+        "errors": 214,
+        "total": 216
+      }
+    },
+    "traffic": {
+      "baseline": {
+        "checkout_ok": 740,
+        "checkout_fail": 0,
+        "cart_fail": 0
+      },
+      "fault": {
+        "checkout_ok": 0,
+        "checkout_fail": 107,
+        "cart_fail": 0
+      }
+    },
+    "data": "synthetic traffic script on the real demo, simulated fault via flagd"
+  }
+]
