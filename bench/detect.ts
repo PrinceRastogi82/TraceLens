@@ -1,18 +1,26 @@
-// Detector v4: same scoring as v3 (leaf errors only). Two filters decide which runs count:
-//   1) span rule: culprit needs >= MIN_RUN_SPANS spans in both windows (as v3)
-//   2) validity rule: baseline was healthy AND the fault produced extra client-visible failures
-// The validity rule does not look at the detector's rank, so it cannot be tuned toward good results.
-// NEW: every run's outcome is also saved to bench\detect-results.json, because spans expire after 7 days (TTL)
-// and the results could not be reproduced later otherwise.
+// Detector v5: same scoring and validity rules as v4. Changes: shared MIN_RUN_SPANS, and results are
+// reported per split (tune / test) instead of one mixed number.
 // Run from the ingest folder. ClickHouse must be running. Read-only on ClickHouse; writes only the results file.
-import { readFileSync, writeFileSync } from "node:fs"; // NEW: writeFileSync to save the results file
+import { readFileSync, writeFileSync } from "node:fs";
+import { MIN_RUN_SPANS } from "./constants"; // NEW: shared with inject.ts
 
 const CH_URL = process.env.CH_URL ?? "http://localhost:8123/";
 const FAULTS_FILE = "..\\bench\\faults\\faults.json"; // relative to the ingest folder
-const RESULTS_FILE = "..\\bench\\detect-results.json"; // NEW: snapshot of this detector run
+const RESULTS_FILE = "..\\bench\\detect-results.json";
 const MIN_SPANS = 10; // guess, not tuned: ignore operations with too few spans in the fault window (noise)
-const MIN_RUN_SPANS = 50; // guess: duplicated in inject.ts, to be shared in a later step
 const MAX_BASELINE_FAIL_RATE = 0.05; // guess, not tuned: baseline checkout may fail at most 5%
+
+// NEW: split for the 15 runs recorded BEFORE inject.ts stored a split field. Written down in code (not
+// hidden) and matches decisions.md: tune = payment 100%/25%, cart 50%/100%; test = payment 50%.
+// Runs not listed here and without a stored split are reported as "unassigned".
+const LEGACY_SPLIT: Record<string, "tune" | "test"> = {
+    "paymentFailure=100%": "tune",
+    "paymentFailure=25%": "tune",
+    "cartFailure=50%": "tune",
+    "cartFailure=100%": "tune",
+    "paymentFailure=50%": "test",
+};
+const splitOf = (run: any): string => run.split ?? LEGACY_SPLIT[`${run.flag}=${run.variant}`] ?? "unassigned";
 
 interface Row { service: string; name: string; errors: number; total: number }
 
@@ -59,16 +67,13 @@ const failures = (t: any) => (t.checkout_fail ?? 0) + (t.cart_fail ?? 0) + (t.pr
 function validityProblem(run: any): string | null {
     const b = run.traffic?.baseline;
     const f = run.traffic?.fault;
-    // Without stored traffic counts we cannot confirm the fault triggered, so we do not count the run.
     if (!b || !f) return "no traffic counts stored in faults.json";
-    // Baseline health: share of checkout attempts that failed while the flag was off.
     const attempts = (b.checkout_ok ?? 0) + (b.checkout_fail ?? 0);
     if (attempts === 0) return "no checkout attempts in baseline";
     const failRate = (b.checkout_fail ?? 0) / attempts;
     if (failRate > MAX_BASELINE_FAIL_RATE) {
         return `baseline unhealthy (checkout fail rate ${(100 * failRate).toFixed(1)}%)`;
     }
-    // Trigger check: the fault window must show more failures than the baseline window.
     const bf = failures(b);
     const ff = failures(f);
     if (ff <= bf) return `fault not visible from outside (failures: baseline ${bf}, fault ${ff})`;
@@ -77,22 +82,30 @@ function validityProblem(run: any): string | null {
 
 async function main() {
     const runs: any[] = JSON.parse(readFileSync(FAULTS_FILE, "utf8"));
-    let top1 = 0, top3 = 0, used = 0, skipped = 0;
-    // NEW: one entry per run (used or skipped), written to RESULTS_FILE at the end.
+    let skipped = 0;
+    // NEW: counters per split instead of one mixed total.
+    const stats: Record<string, { used: number; top1: number; top3: number }> = {
+        tune: { used: 0, top1: 0, top3: 0 },
+        test: { used: 0, top1: 0, top3: 0 },
+        unassigned: { used: 0, top1: 0, top3: 0 },
+    };
     const results: any[] = [];
 
     for (const run of runs) {
-        const label = `${run.flag}=${run.variant}  culprit=${run.culprit_service}`;
+        const split = splitOf(run);
+        const label = `${run.flag}=${run.variant}  culprit=${run.culprit_service}  [${split}]`;
         const baseRows = await windowRows(run.baseline_start_ms, run.baseline_end_ms);
         const fault = await windowRows(run.fault_start_ms, run.fault_end_ms);
+        const common = { flag: run.flag, variant: run.variant, culprit: run.culprit_service, split, fault_start_ms: run.fault_start_ms };
 
-        // Skip rule 1 (as v3): culprit span counts in both windows.
+        // Skip rule 1: culprit span counts in both windows.
         const bTotal = serviceTotal(baseRows, run.culprit_service);
         const fTotal = serviceTotal(fault, run.culprit_service);
         if (bTotal < MIN_RUN_SPANS || fTotal < MIN_RUN_SPANS) {
             skipped++;
-            console.log(`\n${label}  -> SKIPPED (spans: baseline ${bTotal}, fault ${fTotal}, need ${MIN_RUN_SPANS})`);
-            results.push({ flag: run.flag, variant: run.variant, culprit: run.culprit_service, fault_start_ms: run.fault_start_ms, status: "skipped", reason: `spans: baseline ${bTotal}, fault ${fTotal}, need ${MIN_RUN_SPANS}` });
+            const reason = `spans: baseline ${bTotal}, fault ${fTotal}, need ${MIN_RUN_SPANS}`;
+            console.log(`\n${label}  -> SKIPPED (${reason})`);
+            results.push({ ...common, status: "skipped", reason });
             continue;
         }
         // Skip rule 2: validity from traffic counts.
@@ -100,10 +113,9 @@ async function main() {
         if (problem) {
             skipped++;
             console.log(`\n${label}  -> SKIPPED (${problem})`);
-            results.push({ flag: run.flag, variant: run.variant, culprit: run.culprit_service, fault_start_ms: run.fault_start_ms, status: "skipped", reason: problem });
+            results.push({ ...common, status: "skipped", reason: problem });
             continue;
         }
-        used++;
 
         const base = new Map(baseRows.map((r) => [key(r), r]));
 
@@ -122,13 +134,13 @@ async function main() {
         for (const s of scored) if (!services.some((x) => x.service === s.service)) services.push(s);
 
         const rank = services.findIndex((s) => s.service === run.culprit_service) + 1; // 0 means not found
-        if (rank === 1) top1++;
-        if (rank >= 1 && rank <= 3) top3++;
+        const st = stats[split] ?? stats.unassigned; // any unexpected split value goes to "unassigned"
+        st.used++;
+        if (rank === 1) st.top1++;
+        if (rank >= 1 && rank <= 3) st.top3++;
 
-        // NEW: save the rank and the top 3 services so the result can be read after the spans expire.
         results.push({
-            flag: run.flag, variant: run.variant, culprit: run.culprit_service, fault_start_ms: run.fault_start_ms,
-            status: "used", rank: rank || null,
+            ...common, status: "used", rank: rank || null,
             top3: services.slice(0, 3).map((s) => ({ service: s.service, score: Number(s.score.toFixed(4)) })),
         });
 
@@ -137,15 +149,17 @@ async function main() {
             console.log(`   ${s.service.padEnd(16)} ${s.name.slice(0, 40).padEnd(42)} +${(100 * s.score).toFixed(1)} pts`);
         }
     }
-    console.log(`\nused ${used} runs, skipped ${skipped}`);
-    console.log(`top-1: ${top1}/${used}   top-3: ${top3}/${used}`);
-    // Tuning and test runs are still mixed here: the split is not stored in faults.json yet.
-    console.log("Tuning and test runs are mixed. This is NOT the final accuracy number.");
 
-    // NEW: generatedAt tells later readers how old this snapshot is.
+    console.log(`\nskipped ${skipped} runs (not counted anywhere)`);
+    for (const name of ["tune", "test", "unassigned"]) {
+        const s = stats[name];
+        console.log(`${name.padEnd(10)} used ${s.used}  top-1 ${s.top1}/${s.used}  top-3 ${s.top3}/${s.used}`);
+    }
+    console.log("Few runs and only a few culprit services: NOT a final accuracy number.");
+
     writeFileSync(
         RESULTS_FILE,
-        JSON.stringify({ generatedAt: new Date().toISOString(), used, skipped, top1, top3, results }, null, 2),
+        JSON.stringify({ generatedAt: new Date().toISOString(), skipped, stats, results }, null, 2),
     );
     console.log("Saved: bench\\detect-results.json");
 }

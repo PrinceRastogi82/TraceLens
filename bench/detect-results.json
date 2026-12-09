@@ -1,14 +1,29 @@
 {
-  "generatedAt": "2026-12-09T09:04:19.044Z",
-  "used": 4,
+  "generatedAt": "2026-12-09T09:11:17.908Z",
   "skipped": 11,
-  "top1": 4,
-  "top3": 4,
+  "stats": {
+    "tune": {
+      "used": 3,
+      "top1": 3,
+      "top3": 3
+    },
+    "test": {
+      "used": 1,
+      "top1": 1,
+      "top3": 1
+    },
+    "unassigned": {
+      "used": 0,
+      "top1": 0,
+      "top3": 0
+    }
+  },
   "results": [
     {
       "flag": "paymentFailure",
       "variant": "100%",
       "culprit": "payment",
+      "split": "tune",
       "fault_start_ms": 1796724468268,
       "status": "skipped",
       "reason": "spans: baseline 5, fault 8, need 50"
@@ -17,6 +32,7 @@
       "flag": "paymentFailure",
       "variant": "100%",
       "culprit": "payment",
+      "split": "tune",
       "fault_start_ms": 1796727747675,
       "status": "used",
       "rank": 1,
@@ -39,6 +55,7 @@
       "flag": "paymentFailure",
       "variant": "25%",
       "culprit": "payment",
+      "split": "tune",
       "fault_start_ms": 1796728286312,
       "status": "used",
       "rank": 1,
@@ -61,6 +78,7 @@
       "flag": "cartFailure",
       "variant": "50%",
       "culprit": "cart",
+      "split": "tune",
       "fault_start_ms": 1796729416872,
       "status": "used",
       "rank": 1,
@@ -83,6 +101,7 @@
       "flag": "adFailure",
       "variant": "on",
       "culprit": "ad",
+      "split": "unassigned",
       "fault_start_ms": 1796738638029,
       "status": "skipped",
       "reason": "spans: baseline 19, fault 6, need 50"
@@ -91,6 +110,7 @@
       "flag": "adFailure",
       "variant": "on",
       "culprit": "ad",
+      "split": "unassigned",
       "fault_start_ms": 1796758488972,
       "status": "skipped",
       "reason": "spans: baseline 18, fault 18, need 50"
@@ -99,6 +119,7 @@
       "flag": "adFailure",
       "variant": "on",
       "culprit": "ad",
+      "split": "unassigned",
       "fault_start_ms": 1796759199857,
       "status": "skipped",
       "reason": "spans: baseline 85, fault 22, need 50"
@@ -107,6 +128,7 @@
       "flag": "productCatalogFailure",
       "variant": "on",
       "culprit": "product-catalog",
+      "split": "unassigned",
       "fault_start_ms": 1796759861114,
       "status": "skipped",
       "reason": "spans: baseline 0, fault 0, need 50"
@@ -115,6 +137,7 @@
       "flag": "productCatalogFailure",
       "variant": "on",
       "culprit": "product-catalog",
+      "split": "unassigned",
       "fault_start_ms": 1796760866694,
       "status": "skipped",
       "reason": "baseline unhealthy (checkout fail rate 8.7%)"
@@ -123,6 +146,7 @@
       "flag": "paymentFailure",
       "variant": "50%",
       "culprit": "payment",
+      "split": "test",
       "fault_start_ms": 1796761491128,
       "status": "skipped",
       "reason": "spans: baseline 40, fault 34, need 50"
@@ -131,6 +155,7 @@
       "flag": "cartFailure",
       "variant": "100%",
       "culprit": "cart",
+      "split": "tune",
       "fault_start_ms": 1796762275724,
       "status": "skipped",
       "reason": "baseline unhealthy (checkout fail rate 100.0%)"
@@ -139,6 +164,7 @@
       "flag": "paymentFailure",
       "variant": "50%",
       "culprit": "payment",
+      "split": "test",
       "fault_start_ms": 1796763563415,
       "status": "skipped",
       "reason": "spans: baseline 96, fault 18, need 50"
@@ -147,6 +173,7 @@
       "flag": "paymentFailure",
       "variant": "50%",
       "culprit": "payment",
+      "split": "test",
       "fault_start_ms": 1796764256632,
       "status": "skipped",
       "reason": "spans: baseline 10, fault 12, need 50"
@@ -155,6 +182,7 @@
       "flag": "paymentFailure",
       "variant": "50%",
       "culprit": "payment",
+      "split": "test",
       "fault_start_ms": 1796803768257,
       "status": "skipped",
       "reason": "spans: baseline 0, fault 0, need 50"
@@ -163,6 +191,7 @@
       "flag": "paymentFailure",
       "variant": "50%",
       "culprit": "payment",
+      "split": "test",
       "fault_start_ms": 1796804664817,
       "status": "used",
       "rank": 1,
