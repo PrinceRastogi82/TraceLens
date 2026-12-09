@@ -1,0 +1,185 @@
+{
+  "generatedAt": "2026-12-09T09:04:19.044Z",
+  "used": 4,
+  "skipped": 11,
+  "top1": 4,
+  "top3": 4,
+  "results": [
+    {
+      "flag": "paymentFailure",
+      "variant": "100%",
+      "culprit": "payment",
+      "fault_start_ms": 1796724468268,
+      "status": "skipped",
+      "reason": "spans: baseline 5, fault 8, need 50"
+    },
+    {
+      "flag": "paymentFailure",
+      "variant": "100%",
+      "culprit": "payment",
+      "fault_start_ms": 1796727747675,
+      "status": "used",
+      "rank": 1,
+      "top3": [
+        {
+          "service": "payment",
+          "score": 1
+        },
+        {
+          "service": "frontend-proxy",
+          "score": 0.493
+        },
+        {
+          "service": "cart",
+          "score": 0
+        }
+      ]
+    },
+    {
+      "flag": "paymentFailure",
+      "variant": "25%",
+      "culprit": "payment",
+      "fault_start_ms": 1796728286312,
+      "status": "used",
+      "rank": 1,
+      "top3": [
+        {
+          "service": "payment",
+          "score": 0.2553
+        },
+        {
+          "service": "frontend-proxy",
+          "score": 0.1274
+        },
+        {
+          "service": "checkout",
+          "score": 0.0005
+        }
+      ]
+    },
+    {
+      "flag": "cartFailure",
+      "variant": "50%",
+      "culprit": "cart",
+      "fault_start_ms": 1796729416872,
+      "status": "used",
+      "rank": 1,
+      "top3": [
+        {
+          "service": "cart",
+          "score": 0.4615
+        },
+        {
+          "service": "frontend-proxy",
+          "score": 0.2095
+        },
+        {
+          "service": "checkout",
+          "score": 0
+        }
+      ]
+    },
+    {
+      "flag": "adFailure",
+      "variant": "on",
+      "culprit": "ad",
+      "fault_start_ms": 1796738638029,
+      "status": "skipped",
+      "reason": "spans: baseline 19, fault 6, need 50"
+    },
+    {
+      "flag": "adFailure",
+      "variant": "on",
+      "culprit": "ad",
+      "fault_start_ms": 1796758488972,
+      "status": "skipped",
+      "reason": "spans: baseline 18, fault 18, need 50"
+    },
+    {
+      "flag": "adFailure",
+      "variant": "on",
+      "culprit": "ad",
+      "fault_start_ms": 1796759199857,
+      "status": "skipped",
+      "reason": "spans: baseline 85, fault 22, need 50"
+    },
+    {
+      "flag": "productCatalogFailure",
+      "variant": "on",
+      "culprit": "product-catalog",
+      "fault_start_ms": 1796759861114,
+      "status": "skipped",
+      "reason": "spans: baseline 0, fault 0, need 50"
+    },
+    {
+      "flag": "productCatalogFailure",
+      "variant": "on",
+      "culprit": "product-catalog",
+      "fault_start_ms": 1796760866694,
+      "status": "skipped",
+      "reason": "baseline unhealthy (checkout fail rate 8.7%)"
+    },
+    {
+      "flag": "paymentFailure",
+      "variant": "50%",
+      "culprit": "payment",
+      "fault_start_ms": 1796761491128,
+      "status": "skipped",
+      "reason": "spans: baseline 40, fault 34, need 50"
+    },
+    {
+      "flag": "cartFailure",
+      "variant": "100%",
+      "culprit": "cart",
+      "fault_start_ms": 1796762275724,
+      "status": "skipped",
+      "reason": "baseline unhealthy (checkout fail rate 100.0%)"
+    },
+    {
+      "flag": "paymentFailure",
+      "variant": "50%",
+      "culprit": "payment",
+      "fault_start_ms": 1796763563415,
+      "status": "skipped",
+      "reason": "spans: baseline 96, fault 18, need 50"
+    },
+    {
+      "flag": "paymentFailure",
+      "variant": "50%",
+      "culprit": "payment",
+      "fault_start_ms": 1796764256632,
+      "status": "skipped",
+      "reason": "spans: baseline 10, fault 12, need 50"
+    },
+    {
+      "flag": "paymentFailure",
+      "variant": "50%",
+      "culprit": "payment",
+      "fault_start_ms": 1796803768257,
+      "status": "skipped",
+      "reason": "spans: baseline 0, fault 0, need 50"
+    },
+    {
+      "flag": "paymentFailure",
+      "variant": "50%",
+      "culprit": "payment",
+      "fault_start_ms": 1796804664817,
+      "status": "used",
+      "rank": 1,
+      "top3": [
+        {
+          "service": "payment",
+          "score": 0.5314
+        },
+        {
+          "service": "frontend-proxy",
+          "score": 0.1327
+        },
+        {
+          "service": "cart",
+          "score": 0
+        }
+      ]
+    }
+  ]
+}
