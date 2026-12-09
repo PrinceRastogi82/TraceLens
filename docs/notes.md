@@ -140,3 +140,9 @@ Galti: pehla unusable run faults.json mein reh gaya, detector ke count ko kharab
 Kiya: detect.ts mein skip rule joda: culprit ke 50 se kam spans wale run ginti se bahar; used 3, skipped 1, top-1 2/3, top-3 3/3 (tuning set).
 Seekha: unusable run ko haath se delete karne ki jagah detector mein rule rakha, taaki ground truth file script ki hi rahe.
 Galti: 50 ka threshold inject.ts aur detect.ts dono mein alag likha hai, ek jagah hona chahiye.
+
+
+## Step 27: Valid payment 50% test run
+Kiya: flag off karke demo theek kiya, ingest dobara chalaya, phir paymentFailure 50% ka ek valid run liya: payment 0/1806 baseline, 812/1532 fault, detector rank 1.
+Seekha: run se pehle flag file, ingest /stats aur unhealthy containers check karne chahiye, aur detect.ts ko test run dekhne ke baad nahi badalna.
+Galti: pichhle run se paymentFailure 50% on reh gaya tha (shayad interrupted run se, UNVERIFIED), ek run ingest band hone par chala gaya, aur maine bina check kiye quote/email ko wajah maan liya, jo galat nikla.
