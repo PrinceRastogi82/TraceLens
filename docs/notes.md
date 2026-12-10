@@ -146,3 +146,9 @@ Galti: 50 ka threshold inject.ts aur detect.ts dono mein alag likha hai, ek jaga
 Kiya: flag off karke demo theek kiya, ingest dobara chalaya, phir paymentFailure 50% ka ek valid run liya: payment 0/1806 baseline, 812/1532 fault, detector rank 1.
 Seekha: run se pehle flag file, ingest /stats aur unhealthy containers check karne chahiye, aur detect.ts ko test run dekhne ke baad nahi badalna.
 Galti: pichhle run se paymentFailure 50% on reh gaya tha (shayad interrupted run se, UNVERIFIED), ek run ingest band hone par chala gaya, aur maine bina check kiye quote/email ko wajah maan liya, jo galat nikla.
+
+
+## Step 28: Ad culprit and README update
+Kiya: health.ts gate banaya, traffic.ts mein ad requests wapas jode, inject.ts mein split aur flag-off check joda, phir adFailure ka valid run liya (ad 0/1241 vs 44/963, detector rank 1). README aur decisions.md update kiye aur push kiya.
+Seekha: ad start karne ke baad lagbhag 2 minute tak uske saare requests fail hote hain, isliye run se pehle gate chalana zaroori hai. PowerShell mein `curl.exe` use karna hai, aur har command sahi folder se chalani hai.
+Galti: maine "ad band tha ingest ki wajah se" aur "quote/email band the" jaise guess pehle fact ki tarah bole, dono galat ya unverified nikle. decisions.md ki heading mein "before" likhna bhi galat tha, wording theek ki.

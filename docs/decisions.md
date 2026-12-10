@@ -36,5 +36,5 @@ Services: per-service stats over spans (count, distinct traces, error spans, p50
 
 ## Tune / test split (planned in the handoff notes before the test runs; written down after)
 Tune set: paymentFailure 100%, paymentFailure 25%, cartFailure 50%, cartFailure 100% (ye detector v3 ke time dekhe ja chuke hain).
-Test set: paymentFailure 50% (valid run, ek hi abhi). Aage ke naye runs bhi test set mein jayenge, detect.ts unke baad tune nahi hoga.
-Abhi sirf 2 culprit services (payment, cart) hain, isliye koi accuracy number quote nahi karna.
+Test set: paymentFailure 50% and adFailure (one valid run each so far). New runs go to the test set, and detect.ts is not tuned after them.
+3 culprit services are covered (payment, cart, ad), each with very few valid runs, so no accuracy number is quoted.
