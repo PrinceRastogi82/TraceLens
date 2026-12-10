@@ -111,12 +111,13 @@ export function Deployments() {
                         <thead>
                             <tr className="border-b border-line text-muted">
                                 <th className="py-1.5 pr-3 font-normal">Service</th>
+                                {/* CHANGED: Flag moved next to Service so it stays visible without horizontal scrolling */}
+                                <th className="py-1.5 pr-3 font-normal">Flag</th>
                                 <th className="py-1.5 pr-3 font-normal">Version</th>
                                 <th className="py-1.5 pr-3 font-normal">First seen</th>
                                 <th className="py-1.5 pr-3 text-right font-normal">Error % before</th>
                                 <th className="py-1.5 pr-3 text-right font-normal">Error % after</th>
-                                <th className="py-1.5 pr-3 text-right font-normal">Change</th>
-                                <th className="py-1.5 font-normal">Flag</th>
+                                <th className="py-1.5 text-right font-normal">Change</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -136,19 +137,19 @@ export function Deployments() {
                                             </Link>
                                             {isSynthetic(d.service) && <span className="ml-2 text-xs text-muted">synthetic</span>}
                                         </td>
+                                        <td className={`py-1.5 pr-3 ${d.above_threshold ? "text-danger" : "text-muted"}`}>
+                                            {d.above_threshold ? "flagged" : "-"}
+                                        </td>
                                         <td className="whitespace-nowrap py-1.5 pr-3">
                                             {d.from_version} → {d.to_version}
                                         </td>
                                         <td className="whitespace-nowrap py-1.5 pr-3">{new Date(d.at_ms).toLocaleString()}</td>
                                         <td className="py-1.5 pr-3 text-right">{fmtPercent(before)}</td>
                                         <td className="py-1.5 pr-3 text-right">{fmtPercent(after)}</td>
-                                        <td className="whitespace-nowrap py-1.5 pr-3 text-right">
+                                        <td className="whitespace-nowrap py-1.5 text-right">
                                             {d.score === null
                                                 ? "n/a (too few spans)"
                                                 : `${d.score >= 0 ? "+" : ""}${(100 * d.score).toFixed(1)} pts`}
-                                        </td>
-                                        <td className={`py-1.5 ${d.above_threshold ? "text-danger" : "text-muted"}`}>
-                                            {d.above_threshold ? "flagged" : "-"}
                                         </td>
                                     </tr>
                                 );

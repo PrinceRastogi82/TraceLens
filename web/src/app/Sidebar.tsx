@@ -14,7 +14,8 @@ const ITEMS: NavItem[] = [
     { to: "/", label: "Overview", status: "partial", end: true },
     { to: "/traces", label: "Traces", status: "implemented" },
     { to: "/services", label: "Services", status: "partial" },
-    { to: "/deployments", label: "Deployments", status: "unavailable" },
+    // CHANGED: was "unavailable". The page works, but only synthetic deploy data has been tested (the real demo has no deploys).
+    { to: "/deployments", label: "Deployments", status: "partial" },
     { to: "/regressions", label: "Regressions", status: "planned" },
     { to: "/root-cause", label: "Root cause", status: "planned" },
 ];
