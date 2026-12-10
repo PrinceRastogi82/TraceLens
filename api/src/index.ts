@@ -3,7 +3,8 @@ import { query } from "./clickhouse";
 import { getOverview, toSummary } from "./overview";
 import { buildSearchSql, parseSearch, type TraceSummaryRaw } from "./search";
 import { getServices } from "./services";
-import { getDependencies } from "./dependencies"; // NEW
+import { getDependencies } from "./dependencies";
+import { getDeployments } from "./deployments"; // NEW
 import { buildTrace, type SpanRaw } from "./tree";
 
 const PORT = Number(process.env.API_PORT ?? 4320);
@@ -54,11 +55,18 @@ const server = createServer(async (req, res) => {
             return send(res, 200, await getServices(parsed.value.rangeSeconds));
         }
 
-        // NEW: service-to-service call edges, same range check as services.
+        // Service-to-service call edges, same range check as services.
         if (url.pathname === "/api/dependencies") {
             const parsed = parseSearch(url);
             if (!parsed.ok) return send(res, 400, { error: parsed.error });
             return send(res, 200, await getDependencies(parsed.value.rangeSeconds));
+        }
+
+        // NEW: deploys found in the data (a service starts sending a new service.version), each with a before/after error score.
+        if (url.pathname === "/api/deployments") {
+            const parsed = parseSearch(url);
+            if (!parsed.ok) return send(res, 400, { error: parsed.error });
+            return send(res, 200, await getDeployments(parsed.value.rangeSeconds));
         }
 
         if (url.pathname === "/api/traces") {
