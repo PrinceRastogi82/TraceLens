@@ -1,0 +1,118 @@
+{
+  "generatedAt": "2026-12-10T10:18:27.432Z",
+  "split": "tune",
+  "all_errors": false,
+  "results": [
+    {
+      "seed": 1,
+      "split": "tune",
+      "truth": "dg1-shipping",
+      "outcome": "correct",
+      "predicted": {
+        "service": "dg1-shipping",
+        "version": "1.0.1",
+        "score": 0.5062
+      },
+      "rank_of_truth": 1,
+      "events": [
+        {
+          "service": "dg1-shipping",
+          "version": "1.0.1",
+          "score": 0.5062
+        },
+        {
+          "service": "dg1-payment",
+          "version": "1.0.1",
+          "score": -0.0014
+        }
+      ]
+    },
+    {
+      "seed": 2,
+      "split": "tune",
+      "truth": "dg2-frontend",
+      "outcome": "correct",
+      "predicted": {
+        "service": "dg2-frontend",
+        "version": "1.0.1",
+        "score": 0.4347
+      },
+      "rank_of_truth": 1,
+      "events": [
+        {
+          "service": "dg2-frontend",
+          "version": "1.0.1",
+          "score": 0.4347
+        },
+        {
+          "service": "dg2-cart",
+          "version": "1.0.1",
+          "score": -0.0019
+        }
+      ]
+    },
+    {
+      "seed": 3,
+      "split": "tune",
+      "truth": "dg3-checkout",
+      "outcome": "correct",
+      "predicted": {
+        "service": "dg3-checkout",
+        "version": "1.0.1",
+        "score": 0.066
+      },
+      "rank_of_truth": 1,
+      "events": [
+        {
+          "service": "dg3-checkout",
+          "version": "1.0.1",
+          "score": 0.066
+        },
+        {
+          "service": "dg3-frontend",
+          "version": "1.0.1",
+          "score": 0.0004
+        }
+      ]
+    },
+    {
+      "seed": 4,
+      "split": "tune",
+      "truth": "dg4-cart",
+      "outcome": "correct",
+      "predicted": {
+        "service": "dg4-cart",
+        "version": "1.0.1",
+        "score": 0.0965
+      },
+      "rank_of_truth": 1,
+      "events": [
+        {
+          "service": "dg4-cart",
+          "version": "1.0.1",
+          "score": 0.0965
+        },
+        {
+          "service": "dg4-frontend",
+          "version": "1.0.1",
+          "score": -0.0008
+        }
+      ]
+    },
+    {
+      "seed": 5,
+      "split": "tune",
+      "truth": null,
+      "outcome": "correct_none",
+      "predicted": null,
+      "rank_of_truth": null,
+      "events": [
+        {
+          "service": "dg5-frontend",
+          "version": "1.0.1",
+          "score": -0.0067
+        }
+      ]
+    }
+  ]
+}
