@@ -77,7 +77,7 @@ export interface ServicesData {
     query_ms: number;
 }
 
-// NEW: one service-to-service call edge (caller -> callee).
+// One service-to-service call edge (caller -> callee).
 export interface DependencyEdge {
     caller: string;
     callee: string;
@@ -86,11 +86,39 @@ export interface DependencyEdge {
     error_rate: number | null; // null when calls is 0
 }
 
-// NEW: reply of GET /api/dependencies.
+// Reply of GET /api/dependencies.
 export interface DependenciesData {
     range_seconds: number;
     truncated: boolean; // true when the API cut the list at 500 edges
     edges: DependencyEdge[];
+    query_ms: number;
+}
+
+// NEW: leaf-error count and span count of one service on one side of a deploy.
+export interface DeployCounts {
+    errors: number;
+    total: number;
+}
+
+// NEW: one deploy found in the data (a service started sending a new service.version).
+export interface Deployment {
+    service: string;
+    from_version: string;
+    to_version: string;
+    at_ms: number; // first time the new version was seen, in Unix milliseconds
+    window_ms: number; // length of the window used on EACH side of the deploy
+    before: DeployCounts;
+    after: DeployCounts;
+    score: number | null; // error rate after minus before (a fraction), null when a side had too few spans
+    above_threshold: boolean; // score >= thresholds.alarm
+}
+
+// NEW: reply of GET /api/deployments.
+export interface DeploymentsData {
+    range_seconds: number;
+    truncated: boolean; // true when the API had more deploys than it scores (it keeps the newest)
+    thresholds: { alarm: number; min_window_spans: number };
+    deploys: Deployment[];
     query_ms: number;
 }
 
@@ -134,9 +162,16 @@ export async function fetchServices(range: string, signal?: AbortSignal): Promis
     return (await res.json()) as ServicesData;
 }
 
-// NEW: same pattern as fetchServices. The abort signal cancels the request when the range changes.
+// Same pattern as fetchServices. The abort signal cancels the request when the range changes.
 export async function fetchDependencies(range: string, signal?: AbortSignal): Promise<DependenciesData> {
     const res = await fetch(`/api/dependencies?range=${encodeURIComponent(range)}`, { signal });
     if (!res.ok) throw await failure(res);
     return (await res.json()) as DependenciesData;
+}
+
+// NEW: same pattern again, for the deploy list.
+export async function fetchDeployments(range: string, signal?: AbortSignal): Promise<DeploymentsData> {
+    const res = await fetch(`/api/deployments?range=${encodeURIComponent(range)}`, { signal });
+    if (!res.ok) throw await failure(res);
+    return (await res.json()) as DeploymentsData;
 }

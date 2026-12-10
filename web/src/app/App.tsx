@@ -1,4 +1,5 @@
 import { Route, Routes } from "react-router-dom";
+import { Deployments } from "../pages/Deployments"; // NEW
 import { Overview } from "../pages/Overview";
 import { Placeholder } from "../pages/Placeholder";
 import { Services } from "../pages/Services";
@@ -14,19 +15,8 @@ export function App() {
                 <Route path="traces" element={<TraceExplorer />} />
                 <Route path="traces/:id" element={<TraceDetail />} />
                 <Route path="services" element={<Services />} />
-                <Route
-                    path="deployments"
-                    element={
-                        <Placeholder
-                            title="Deployments"
-                            status="unavailable"
-                            needs={[
-                                "service.version is not stored today (mapSpan.ts keeps only service name): needs a new column, ALTER first",
-                                "A deploy would be inferred from the first time a version appears, not a real deploy event",
-                            ]}
-                        />
-                    }
-                />
+                {/* NEW: was a placeholder. The list comes from GET /api/deployments. */}
+                <Route path="deployments" element={<Deployments />} />
                 <Route
                     path="regressions"
                     element={<Placeholder title="Regression analysis" status="planned" needs={["Phase 3: baseline vs post-deploy comparison"]} />}
