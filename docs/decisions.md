@@ -38,3 +38,9 @@ Services: per-service stats over spans (count, distinct traces, error spans, p50
 Tune set: paymentFailure 100%, paymentFailure 25%, cartFailure 50%, cartFailure 100% (ye detector v3 ke time dekhe ja chuke hain).
 Test set: paymentFailure 50% and adFailure (one valid run each so far). New runs go to the test set, and detect.ts is not tuned after them.
 3 culprit services are covered (payment, cart, ad), each with very few valid runs, so no accuracy number is quoted.
+
+
+## Deploy detector frozen before the test run
+deploy-detect.ts (thresholds 0.05 and 50 spans, both untuned guesses) was committed and pushed after the tune run and before the test seeds were run. The split is fixed in deploy-gen.ts (seeds 1-5 tune, 6-15 test).
+The test seeds turned out easier than the tune seeds (smallest bump +25 points vs +10). Decision: do not add harder test seeds now and do not quote an accuracy number. The limit is written in the README.
+Real demo has no deploys, so the deploy detector is validated on synthetic data only.

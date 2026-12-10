@@ -25,7 +25,8 @@ Nothing here comes from production traffic. All numbers are from one laptop (i5-
 | Web UI (`web/`): waterfall, Trace Explorer, Overview, Services + calls table | Done (Overview numbers are only meaningful on clean data) |
 | Fault harness (`bench/faults/inject.ts`, `traffic.ts`) | Done |
 | Detector (`bench/detect.ts`) | Works on 3 tuning runs and 2 test runs, 3 culprit services in total |
-| Service map graph, alert engine, deploy-aware detection | Not built |
+| Deploy detector (`bench/deploy-detect.ts`) | Works on **synthetic** data only (`bench/deploy-gen.ts`). Never run on the real demo, which has no deploys |
+| Service map graph, alert engine, deploy markers in the UI, API endpoint for the detectors | Not built |
 
 ## Measured numbers
 
@@ -97,6 +98,33 @@ Detector output is saved to `bench/detect-results.json`, because spans expire af
 - `adFailure` produced errors in only 4.6% of ad spans in the fault window, and the detector still ranked `ad` first. The 44 failed ad requests seen by the traffic script match the 44 ad error spans.
 - The cart 50% rank changed between two detector runs on the same stored run. Not explained yet. Possible cause is late-arriving spans, but this was not checked.
 
+## Deploy detector (synthetic data only)
+
+The real demo has no deploys: every service sends `service.version` = `3.1.0`. So deploy-aware detection could only be tested on data I generated. **Everything in this section is synthetic.** It tests the detector's logic, not how it behaves on real systems, and it was never run on the real demo.
+
+**Generator** (`bench/deploy-gen.ts`): each seed creates 5 fake services (`dg<seed>-frontend`, `-cart`, `-checkout`, `-payment`, `-shipping`) with 12 minutes of traces (14,400 spans). In the middle, one service changes its version `1.0.0` to `1.0.1` and its error rate jumps from 1% by +10, +25 or +50 points (the bad deploy). Each seed also has two decoys: another service with a harmless version change, and a service whose error rate rises with no version change (drift). Seeds 5, 10 and 15 have **no** bad deploy. Errors propagate to parent spans, as in a real call chain. Ground truth is written by the script to `bench/deploy-truth.json`. The tune/test split is fixed in the generator code (seeds 1-5 tune, 6-15 test), before any deploy detector existed.
+
+**Detector** (`bench/deploy-detect.ts`):
+1. Find deploys in the data: a service whose `service_version` changes inside the window.
+2. Score each deploy: leaf-error rate of that service after the deploy minus before.
+3. Blame the best-scoring deploy if its score is at least 5 points, otherwise answer "no bad deploy".
+
+Thresholds (5 points, 50 spans per side) are guesses and were not tuned. The detector only scores services whose version changed, so the drift decoy never reaches it. That is a design limit, not a win.
+
+### Results (`bench/deploy-results-*.json`)
+
+| Set | Seeds | Bad deploy found | False alarms (seeds with no bad deploy) |
+|---|---|---|---|
+| Tune, leaf errors | 1-5 | 4/4 | 0/1 |
+| Tune, all errors (no leaf rule) | 1-5 | 3/4 | 1/1 |
+| Test, leaf errors | 6-15 | 8/8 | 0/2 |
+
+- The detector code was committed and pushed before the test seeds were run. The test command ran twice by mistake with identical output and no code change in between.
+- Without the leaf rule, `dg4-frontend` (a decoy deploy) beat the real culprit `dg4-cart`, and `dg5-frontend` caused a false alarm. The leaf rule matters on this data, but both depend on how the generator propagates errors.
+- **The test seeds are easier than the tune seeds.** Bump sizes: tune seeds +50, +50, +10, +10 points (the two +10 seeds scored only +6.6 and +9.7, close to the 5-point threshold). Test seeds: seven at +50 and one at +25, none at +10. The lowest correct test score was +17.6. The hardest case was not tested.
+- **Not an accuracy number.** 15 seeds from one generator that I wrote, one run each, and no real data.
+- The 15 fake apps (75 `dg*` services) are in ClickHouse and show up in the Services page next to the real demo services. Their spans expire after 7 days, so `deploy-truth.json` and `deploy-results-*.json` are the reproducible record.
+
 ## What is not done
 
 - **No quotable held-out accuracy.** Only 2 valid test runs exist (payment 50%, ad), one per service. Many earlier attempts were discarded because the demo was unhealthy (`checkout` and `product-catalog` kept turning unhealthy, so culprit span counts were too small or the baseline already failed).
@@ -105,7 +133,7 @@ Detector output is saved to `bench/detect-results.json`, because spans expire af
 - `traffic.ts` changed between runs (product-page requests, then ad requests were added), so earlier and later runs have a different traffic mix. The valid payment 50% run had no ad requests, the ad run had them. Within one run, baseline and fault always use the same mix.
 - The demo needs a health check before every run (`bench/faults/health.ts`). One observation: right after `ad` was started, all 80 ad requests failed, and after about 2 more minutes none failed.
 - Spans expire after 7 days (TTL). Only the detector results and the counts in `faults.json` stay reproducible afterwards.
-- Deploy detection is not built. The demo sends `service.version` = `3.1.0` for all services and has no real deploys. A simulated version bump is planned, and would be labelled synthetic.
+- Deploy detection exists only for synthetic data (see above). The real demo has no deploys, so there is no real-data result. The detectors are command-line scripts in `bench/`: the API and UI do not show regressions, deploy markers or root causes yet (those pages are placeholders).
 - Orphan spans (about 3.4% of one real demo sample) are not explained. Calls whose parent span is missing do not appear in the dependency table.
 
 ## Known limits
@@ -129,6 +157,8 @@ Needs Docker Desktop, Node v24, and the OpenTelemetry Demo at a path set by `DEM
 6. Health check, from `ingest/`: `npx tsx ..\bench\faults\health.ts` (must print HEALTHY, and `ad_fail` must be 0 if `ad` is running)
 7. Fault run, from `ingest/`: `npx tsx ..\bench\faults\inject.ts <flag> <variant> <culprit_service> 3 test` (last argument is `tune` or `test`)
 8. Detector, from `ingest/`: `npx tsx ..\bench\detect.ts` (prints per split and saves `bench/detect-results.json`)
+9. Synthetic deploy data, from `ingest/` (ingest server running): `npx tsx ..\bench\deploy-gen.ts 1 15`
+10. Deploy detector, from `ingest/`: `npx tsx ..\bench\deploy-detect.ts` runs the tune seeds. `--test` runs the test seeds and should be run once, after the detector is frozen.
 
 Check that no demo container is unhealthy before a fault run: `docker ps --filter health=unhealthy`.
 

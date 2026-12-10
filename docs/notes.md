@@ -152,3 +152,10 @@ Galti: pichhle run se paymentFailure 50% on reh gaya tha (shayad interrupted run
 Kiya: health.ts gate banaya, traffic.ts mein ad requests wapas jode, inject.ts mein split aur flag-off check joda, phir adFailure ka valid run liya (ad 0/1241 vs 44/963, detector rank 1). README aur decisions.md update kiye aur push kiya.
 Seekha: ad start karne ke baad lagbhag 2 minute tak uske saare requests fail hote hain, isliye run se pehle gate chalana zaroori hai. PowerShell mein `curl.exe` use karna hai, aur har command sahi folder se chalani hai.
 Galti: maine "ad band tha ingest ki wajah se" aur "quote/email band the" jaise guess pehle fact ki tarah bole, dono galat ya unverified nikle. decisions.md ki heading mein "before" likhna bhi galat tha, wording theek ki.
+
+
+
+## Step 29: Synthetic deploys and deploy detector
+Kiya: deploy-gen.ts se 15 synthetic seeds banaye (tune 1-5, test 6-15, decoys ke saath), deploy-detect.ts banaya, tune par ablation chalaya (leaf 4/4 vs all-errors 3/4), commit+push karke freeze kiya, phir test seeds par chalaya: 8/8 bad deploys, 0/2 false alarms.
+Seekha: real demo mein koi deploy nahi hota (sab 3.1.0), isliye synthetic data hi raasta hai, aur uska label hamesha likhna hai. Test run se pehle detector commit karna zaroori hai, aur test ki mushkil bhi check karni chahiye.
+Galti: test seeds tune se aasaan nikle (sabse chhota bump +25, tune mein +10), generator ke random bumps pe control nahi rakha. Ingest start karna bhool gaya aur test command ek baar extra chala di (code nahi badla).
