@@ -1,0 +1,229 @@
+{
+  "generatedAt": "2026-12-10T10:30:01.590Z",
+  "split": "test",
+  "all_errors": false,
+  "results": [
+    {
+      "seed": 6,
+      "split": "test",
+      "truth": "dg6-checkout",
+      "outcome": "correct",
+      "predicted": {
+        "service": "dg6-checkout",
+        "version": "1.0.1",
+        "score": 0.4319
+      },
+      "rank_of_truth": 1,
+      "events": [
+        {
+          "service": "dg6-checkout",
+          "version": "1.0.1",
+          "score": 0.4319
+        },
+        {
+          "service": "dg6-shipping",
+          "version": "1.0.1",
+          "score": -0.0029
+        }
+      ]
+    },
+    {
+      "seed": 7,
+      "split": "test",
+      "truth": "dg7-checkout",
+      "outcome": "correct",
+      "predicted": {
+        "service": "dg7-checkout",
+        "version": "1.0.1",
+        "score": 0.4792
+      },
+      "rank_of_truth": 1,
+      "events": [
+        {
+          "service": "dg7-checkout",
+          "version": "1.0.1",
+          "score": 0.4792
+        },
+        {
+          "service": "dg7-payment",
+          "version": "1.0.1",
+          "score": 0.0018
+        }
+      ]
+    },
+    {
+      "seed": 8,
+      "split": "test",
+      "truth": "dg8-shipping",
+      "outcome": "correct",
+      "predicted": {
+        "service": "dg8-shipping",
+        "version": "1.0.1",
+        "score": 0.5062
+      },
+      "rank_of_truth": 1,
+      "events": [
+        {
+          "service": "dg8-shipping",
+          "version": "1.0.1",
+          "score": 0.5062
+        },
+        {
+          "service": "dg8-cart",
+          "version": "1.0.1",
+          "score": 0.0059
+        }
+      ]
+    },
+    {
+      "seed": 9,
+      "split": "test",
+      "truth": "dg9-frontend",
+      "outcome": "correct",
+      "predicted": {
+        "service": "dg9-frontend",
+        "version": "1.0.1",
+        "score": 0.3646
+      },
+      "rank_of_truth": 1,
+      "events": [
+        {
+          "service": "dg9-frontend",
+          "version": "1.0.1",
+          "score": 0.3646
+        },
+        {
+          "service": "dg9-cart",
+          "version": "1.0.1",
+          "score": 0.0019
+        }
+      ]
+    },
+    {
+      "seed": 10,
+      "split": "test",
+      "truth": null,
+      "outcome": "correct_none",
+      "predicted": null,
+      "rank_of_truth": null,
+      "events": [
+        {
+          "service": "dg10-cart",
+          "version": "1.0.1",
+          "score": 0.0027
+        }
+      ]
+    },
+    {
+      "seed": 11,
+      "split": "test",
+      "truth": "dg11-payment",
+      "outcome": "correct",
+      "predicted": {
+        "service": "dg11-payment",
+        "version": "1.0.1",
+        "score": 0.5028
+      },
+      "rank_of_truth": 1,
+      "events": [
+        {
+          "service": "dg11-payment",
+          "version": "1.0.1",
+          "score": 0.5028
+        },
+        {
+          "service": "dg11-checkout",
+          "version": "1.0.1",
+          "score": -0.0044
+        }
+      ]
+    },
+    {
+      "seed": 12,
+      "split": "test",
+      "truth": "dg12-frontend",
+      "outcome": "correct",
+      "predicted": {
+        "service": "dg12-frontend",
+        "version": "1.0.1",
+        "score": 0.1764
+      },
+      "rank_of_truth": 1,
+      "events": [
+        {
+          "service": "dg12-frontend",
+          "version": "1.0.1",
+          "score": 0.1764
+        },
+        {
+          "service": "dg12-checkout",
+          "version": "1.0.1",
+          "score": -0.0008
+        }
+      ]
+    },
+    {
+      "seed": 13,
+      "split": "test",
+      "truth": "dg13-payment",
+      "outcome": "correct",
+      "predicted": {
+        "service": "dg13-payment",
+        "version": "1.0.1",
+        "score": 0.4889
+      },
+      "rank_of_truth": 1,
+      "events": [
+        {
+          "service": "dg13-payment",
+          "version": "1.0.1",
+          "score": 0.4889
+        },
+        {
+          "service": "dg13-cart",
+          "version": "1.0.1",
+          "score": 0.0065
+        }
+      ]
+    },
+    {
+      "seed": 14,
+      "split": "test",
+      "truth": "dg14-frontend",
+      "outcome": "correct",
+      "predicted": {
+        "service": "dg14-frontend",
+        "version": "1.0.1",
+        "score": 0.366
+      },
+      "rank_of_truth": 1,
+      "events": [
+        {
+          "service": "dg14-frontend",
+          "version": "1.0.1",
+          "score": 0.366
+        },
+        {
+          "service": "dg14-shipping",
+          "version": "1.0.1",
+          "score": 0.0072
+        }
+      ]
+    },
+    {
+      "seed": 15,
+      "split": "test",
+      "truth": null,
+      "outcome": "correct_none",
+      "predicted": null,
+      "rank_of_truth": null,
+      "events": [
+        {
+          "service": "dg15-shipping",
+          "version": "1.0.1",
+          "score": 0.0005
+        }
+      ]
+    }
+  ]
+}
