@@ -1,17 +1,17 @@
-// Detector v5: same scoring and validity rules as v4. Changes: shared MIN_RUN_SPANS, and results are
-// reported per split (tune / test) instead of one mixed number.
+// Detector v5.1: same scoring as v5. Changes: ad_fail counts as a client-visible failure, and a baseline
+// ad health check was added (it only applies to runs that recorded ad counts).
 // Run from the ingest folder. ClickHouse must be running. Read-only on ClickHouse; writes only the results file.
 import { readFileSync, writeFileSync } from "node:fs";
-import { MIN_RUN_SPANS } from "./constants"; // NEW: shared with inject.ts
+import { MIN_RUN_SPANS } from "./constants"; // shared with inject.ts
 
 const CH_URL = process.env.CH_URL ?? "http://localhost:8123/";
 const FAULTS_FILE = "..\\bench\\faults\\faults.json"; // relative to the ingest folder
 const RESULTS_FILE = "..\\bench\\detect-results.json";
 const MIN_SPANS = 10; // guess, not tuned: ignore operations with too few spans in the fault window (noise)
-const MAX_BASELINE_FAIL_RATE = 0.05; // guess, not tuned: baseline checkout may fail at most 5%
+const MAX_BASELINE_FAIL_RATE = 0.05; // guess, not tuned: baseline checkout (and ad) may fail at most 5%
 
-// NEW: split for the 15 runs recorded BEFORE inject.ts stored a split field. Written down in code (not
-// hidden) and matches decisions.md: tune = payment 100%/25%, cart 50%/100%; test = payment 50%.
+// Split for the runs recorded BEFORE inject.ts stored a split field. Written down in code (not hidden)
+// and matches decisions.md: tune = payment 100%/25%, cart 50%/100%; test = payment 50%.
 // Runs not listed here and without a stored split are reported as "unassigned".
 const LEGACY_SPLIT: Record<string, "tune" | "test"> = {
     "paymentFailure=100%": "tune",
@@ -60,7 +60,8 @@ const serviceTotal = (rows: Row[], service: string) =>
 
 // Failures our own traffic script saw from outside. Missing fields count as 0
 // because older runs used a different traffic mix and may not have every field.
-const failures = (t: any) => (t.checkout_fail ?? 0) + (t.cart_fail ?? 0) + (t.product_fail ?? 0);
+// NEW: ad_fail is included, so an adFailure run can show up as "visible from outside".
+const failures = (t: any) => (t.checkout_fail ?? 0) + (t.cart_fail ?? 0) + (t.product_fail ?? 0) + (t.ad_fail ?? 0);
 
 // Returns a reason string if the run is NOT valid, or null if it is valid.
 // Reads only the traffic counts stored in faults.json, never the detector's rank.
@@ -74,6 +75,14 @@ function validityProblem(run: any): string | null {
     if (failRate > MAX_BASELINE_FAIL_RATE) {
         return `baseline unhealthy (checkout fail rate ${(100 * failRate).toFixed(1)}%)`;
     }
+    // NEW: baseline ad health. Skipped when the run recorded no ad requests (older runs), so they are unaffected.
+    const adAttempts = (b.ad_ok ?? 0) + (b.ad_fail ?? 0);
+    if (adAttempts > 0) {
+        const adFailRate = (b.ad_fail ?? 0) / adAttempts;
+        if (adFailRate > MAX_BASELINE_FAIL_RATE) {
+            return `baseline unhealthy (ad fail rate ${(100 * adFailRate).toFixed(1)}%)`;
+        }
+    }
     const bf = failures(b);
     const ff = failures(f);
     if (ff <= bf) return `fault not visible from outside (failures: baseline ${bf}, fault ${ff})`;
@@ -83,7 +92,7 @@ function validityProblem(run: any): string | null {
 async function main() {
     const runs: any[] = JSON.parse(readFileSync(FAULTS_FILE, "utf8"));
     let skipped = 0;
-    // NEW: counters per split instead of one mixed total.
+    // Counters per split instead of one mixed total.
     const stats: Record<string, { used: number; top1: number; top3: number }> = {
         tune: { used: 0, top1: 0, top3: 0 },
         test: { used: 0, top1: 0, top3: 0 },

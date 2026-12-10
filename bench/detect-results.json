@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-09T09:11:17.908Z",
-  "skipped": 11,
+  "generatedAt": "2026-12-10T09:14:28.329Z",
+  "skipped": 12,
   "stats": {
     "tune": {
       "used": 3,
@@ -8,9 +8,9 @@
       "top3": 3
     },
     "test": {
-      "used": 1,
-      "top1": 1,
-      "top3": 1
+      "used": 2,
+      "top1": 2,
+      "top3": 2
     },
     "unassigned": {
       "used": 0,
@@ -206,6 +206,38 @@
         },
         {
           "service": "cart",
+          "score": 0
+        }
+      ]
+    },
+    {
+      "flag": "adFailure",
+      "variant": "on",
+      "culprit": "ad",
+      "split": "test",
+      "fault_start_ms": 1796808158281,
+      "status": "skipped",
+      "reason": "baseline unhealthy (checkout fail rate 76.9%)"
+    },
+    {
+      "flag": "adFailure",
+      "variant": "on",
+      "culprit": "ad",
+      "split": "test",
+      "fault_start_ms": 1796831533674,
+      "status": "used",
+      "rank": 1,
+      "top3": [
+        {
+          "service": "ad",
+          "score": 0.1078
+        },
+        {
+          "service": "checkout",
+          "score": 0.0008
+        },
+        {
+          "service": "frontend",
           "score": 0
         }
       ]

@@ -502,5 +502,87 @@
       }
     },
     "data": "synthetic traffic script on the real demo, simulated fault via flagd"
+  },
+  {
+    "flag": "adFailure",
+    "variant": "on",
+    "culprit_service": "ad",
+    "split": "test",
+    "baseline_start_ms": 1796807953272,
+    "baseline_end_ms": 1796808141980,
+    "fault_start_ms": 1796808158281,
+    "fault_end_ms": 1796808347124,
+    "observed": {
+      "baseline": {
+        "errors": 0,
+        "total": 77
+      },
+      "fault": {
+        "errors": 0,
+        "total": 75
+      }
+    },
+    "traffic": {
+      "baseline": {
+        "checkout_ok": 6,
+        "checkout_fail": 20,
+        "cart_fail": 0,
+        "product_ok": 52,
+        "product_fail": 0,
+        "ad_ok": 26,
+        "ad_fail": 0
+      },
+      "fault": {
+        "checkout_ok": 2,
+        "checkout_fail": 22,
+        "cart_fail": 0,
+        "product_ok": 48,
+        "product_fail": 0,
+        "ad_ok": 24,
+        "ad_fail": 0
+      }
+    },
+    "data": "synthetic traffic script on the real demo, simulated fault via flagd"
+  },
+  {
+    "flag": "adFailure",
+    "variant": "on",
+    "culprit_service": "ad",
+    "split": "test",
+    "baseline_start_ms": 1796831038310,
+    "baseline_end_ms": 1796831514835,
+    "fault_start_ms": 1796831533674,
+    "fault_end_ms": 1796831713775,
+    "observed": {
+      "baseline": {
+        "errors": 0,
+        "total": 1241
+      },
+      "fault": {
+        "errors": 44,
+        "total": 963
+      }
+    },
+    "traffic": {
+      "baseline": {
+        "checkout_ok": 534,
+        "checkout_fail": 1,
+        "cart_fail": 0,
+        "product_ok": 1069,
+        "product_fail": 1,
+        "ad_ok": 535,
+        "ad_fail": 0
+      },
+      "fault": {
+        "checkout_ok": 408,
+        "checkout_fail": 0,
+        "cart_fail": 0,
+        "product_ok": 816,
+        "product_fail": 0,
+        "ad_ok": 364,
+        "ad_fail": 44
+      }
+    },
+    "data": "synthetic traffic script on the real demo, simulated fault via flagd"
   }
 ]
