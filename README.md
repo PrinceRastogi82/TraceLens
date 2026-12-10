@@ -147,19 +147,29 @@ Thresholds (5 points, 50 spans per side) are guesses and were not tuned. The det
 
 ## Run it
 
-Needs Docker Desktop, Node v24, and the OpenTelemetry Demo at a path set by `DEMO_DIR` (default is in `inject.ts`).
+Windows PowerShell only. This was tested only on my own Windows machine. Needs Docker Desktop (already running) and Node v24.
 
-1. ClickHouse, from the repo root: `docker compose up -d`
-2. Ingest, from `ingest/`: `$env:BATCH_ROWS="2000"; $env:BATCH_WAIT_MS="50"; npx tsx src\index.ts`
-3. API, from `api/`: `npx tsx src\index.ts`
-4. Web, from `web/`: `npm run dev`, open http://127.0.0.1:5173/
-5. Demo Collector config: `docs/otelcol-config-extras.yml` (adds an `otlp_http/tracelens` exporter to the traces pipeline). Its traces exporter list must match the demo's base config.
-6. Health check, from `ingest/`: `npx tsx ..\bench\faults\health.ts` (must print HEALTHY, and `ad_fail` must be 0 if `ad` is running)
-7. Fault run, from `ingest/`: `npx tsx ..\bench\faults\inject.ts <flag> <variant> <culprit_service> 3 test` (last argument is `tune` or `test`)
-8. Detector, from `ingest/`: `npx tsx ..\bench\detect.ts` (prints per split and saves `bench/detect-results.json`)
-9. Synthetic deploy data, from `ingest/` (ingest server running): `npx tsx ..\bench\deploy-gen.ts 1 15`
-10. Deploy detector, from `ingest/`: `npx tsx ..\bench\deploy-detect.ts` runs the tune seeds. `--test` runs the test seeds and should be run once, after the detector is frozen.
+```powershell
+powershell -ExecutionPolicy Bypass -File .\scripts\dev.ps1
+```
+
+This starts ClickHouse (Docker), the ingest server, the API and the web UI in three new windows, and waits until each answers: web at http://127.0.0.1:5173/, API at http://localhost:4320/api/health, ingest at http://localhost:4318/stats. If one of them is already running, it is left alone. Stop it with:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\scripts\stop.ps1
+```
+
+This closes the windows that `dev.ps1` opened and stops ClickHouse. The data stays in the Docker volume `chdata`.
+
+Limits: on a machine with an empty ClickHouse volume, `dev.ps1` creates the `spans` table from `schema/001_spans.sql`. I tested that SQL file in a separate temporary database, but I did not run the whole script on an empty volume. Timeouts and the ingest batch values (2000 rows / 50 ms) are guesses. Linux and macOS are not supported.
+
+The commands below are only needed for faults and benchmarks. The OpenTelemetry Demo is a separate project and is not started by these scripts: start it yourself, and use `docs/otelcol-config-extras.yml` as its Collector extras (it adds an `otlp_http/tracelens` exporter to the traces pipeline; its traces exporter list must match the demo's base config).
+
+1. Health check, from `ingest/`: `npx tsx ..\bench\faults\health.ts` (must print HEALTHY, and `ad_fail` must be 0 if `ad` is running)
+2. Fault run, from `ingest/`: `npx tsx ..\bench\faults\inject.ts <flag> <variant> <culprit_service> 3 test` (last argument is `tune` or `test`)
+3. Service detector, from `ingest/`: `npx tsx ..\bench\detect.ts` (prints per split and saves `bench/detect-results.json`)
+4. Synthetic deploy data, from `ingest/`: `npx tsx ..\bench\deploy-gen.ts 1 15`
+5. Deploy detector, from `ingest/`: `npx tsx ..\bench\deploy-detect.ts` runs the tune seeds. `--test` runs the test seeds and should be run once, after the detector is frozen.
 
 Check that no demo container is unhealthy before a fault run: `docker ps --filter health=unhealthy`.
 
-One-command setup is not built yet.
