@@ -11,19 +11,20 @@ const RANGES: [string, string][] = [
     ["7d", "Last 7 days"],
 ];
 
-// Our own benchmark script names its fake services bench-cart, bench-frontend and so on.
-const BENCH_PREFIX = "bench-";
+// CHANGED: two kinds of fake services exist. bench-* come from bench/ingest-bench.ts,
+// dg<seed>-* (dg1-cart, dg12-payment ...) come from bench/deploy-gen.ts.
+const isSynthetic = (service: string) => service.startsWith("bench-") || /^dg\d+-/.test(service);
 
 export function Services() {
     const [params, setParams] = useSearchParams();
     const range = params.get("range") ?? "7d"; // 7d default: the demo data is days old, 24h would show nothing
-    const [hideBench, setHideBench] = useState(true); // synthetic services hidden unless the person asks
+    const [hideSynthetic, setHideSynthetic] = useState(true); // CHANGED: synthetic services hidden unless the person asks
 
     const [data, setData] = useState<ServicesData | null>(null);
     const [error, setError] = useState<string | null>(null);
     const [loading, setLoading] = useState(true);
 
-    // NEW: dependency edges have their own state, so a failure here does not hide the services table.
+    // Dependency edges have their own state, so a failure here does not hide the services table.
     const [deps, setDeps] = useState<DependenciesData | null>(null);
     const [depsError, setDepsError] = useState<string | null>(null);
 
@@ -46,7 +47,7 @@ export function Services() {
         return () => ctrl.abort();
     }, [range]);
 
-    // NEW: second request for the call edges, same range, same cancel pattern.
+    // Second request for the call edges, same range, same cancel pattern.
     useEffect(() => {
         const ctrl = new AbortController();
         setDepsError(null);
@@ -63,14 +64,12 @@ export function Services() {
     }, [range]);
 
     const all = data?.services ?? [];
-    const shown = hideBench ? all.filter((s) => !s.service.startsWith(BENCH_PREFIX)) : all;
+    const shown = hideSynthetic ? all.filter((s) => !isSynthetic(s.service)) : all;
     const hiddenCount = all.length - shown.length;
 
-    // NEW: an edge counts as synthetic if either end is a bench-* service.
+    // An edge counts as synthetic if either end is a synthetic service.
     const allEdges = deps?.edges ?? [];
-    const shownEdges = hideBench
-        ? allEdges.filter((e) => !e.caller.startsWith(BENCH_PREFIX) && !e.callee.startsWith(BENCH_PREFIX))
-        : allEdges;
+    const shownEdges = hideSynthetic ? allEdges.filter((e) => !isSynthetic(e.caller) && !isSynthetic(e.callee)) : allEdges;
     const hiddenEdges = allEdges.length - shownEdges.length;
 
     return (
@@ -90,8 +89,9 @@ export function Services() {
                     ))}
                 </select>
                 <label className="flex items-center gap-2">
-                    <input type="checkbox" checked={hideBench} onChange={(e) => setHideBench(e.target.checked)} />
-                    <span>Hide bench-* (synthetic benchmark)</span>
+                    <input type="checkbox" checked={hideSynthetic} onChange={(e) => setHideSynthetic(e.target.checked)} />
+                    {/* CHANGED: label now names both kinds of synthetic services */}
+                    <span>Hide synthetic (bench-*, dg*)</span>
                 </label>
             </div>
 
@@ -99,7 +99,8 @@ export function Services() {
                 Durations are per span (one operation), not per trace. A span includes the time of the calls it makes, so a
                 caller such as frontend looks slow when something it calls is slow. Error % is the share of spans with an
                 error status. The call table below is built from parent-child spans in different services; there is no graph
-                yet, and calls whose parent span is missing are not counted.
+                yet, and calls whose parent span is missing are not counted. Services named bench-* or dg&lt;number&gt;-* are
+                synthetic test data made by scripts in bench/, not the real demo.
             </p>
 
             {error && (
@@ -122,7 +123,7 @@ export function Services() {
             )}
 
             {data && all.length > 0 && shown.length === 0 && (
-                <p className="text-muted">Only bench-* services exist in this range. Untick the box above to see them.</p>
+                <p className="text-muted">Only synthetic services exist in this range. Untick the box above to see them.</p>
             )}
 
             {data && shown.length > 0 && (
@@ -150,6 +151,8 @@ export function Services() {
                                         >
                                             {s.service}
                                         </Link>
+                                        {/* CHANGED: synthetic rows are tagged when they are shown */}
+                                        {isSynthetic(s.service) && <span className="ml-2 text-xs text-muted">synthetic</span>}
                                     </td>
                                     <td className="py-1.5 pr-3 text-right">{s.span_count.toLocaleString()}</td>
                                     <td className="py-1.5 pr-3 text-right">{s.trace_count.toLocaleString()}</td>
@@ -168,13 +171,13 @@ export function Services() {
 
             {data && (
                 <p className="mt-4 text-xs text-muted">
-                    {hiddenCount > 0 && `${hiddenCount} bench-* service(s) hidden. `}
+                    {hiddenCount > 0 && `${hiddenCount} synthetic service(s) hidden. `}
                     {data.truncated && "List was cut at 200 services. "}
                     Computed in {data.query_ms} ms (single measurement, not a benchmark).
                 </p>
             )}
 
-            {/* NEW: calls between services (caller -> callee) */}
+            {/* Calls between services (caller -> callee) */}
             <h2 className="mb-2 mt-8 text-base font-semibold">Calls between services</h2>
 
             {depsError && (
@@ -186,7 +189,7 @@ export function Services() {
             {deps && allEdges.length === 0 && <p className="text-muted">No calls between different services in this range.</p>}
 
             {deps && allEdges.length > 0 && shownEdges.length === 0 && (
-                <p className="text-muted">Only bench-* calls exist in this range. Untick the box above to see them.</p>
+                <p className="text-muted">Only synthetic calls exist in this range. Untick the box above to see them.</p>
             )}
 
             {deps && shownEdges.length > 0 && (
@@ -221,7 +224,7 @@ export function Services() {
 
             {deps && (
                 <p className="mt-4 text-xs text-muted">
-                    {hiddenEdges > 0 && `${hiddenEdges} bench-* call(s) hidden. `}
+                    {hiddenEdges > 0 && `${hiddenEdges} synthetic call(s) hidden. `}
                     {deps.truncated && "List was cut at 500 edges. "}
                     Computed in {deps.query_ms} ms (single measurement, not a benchmark).
                 </p>

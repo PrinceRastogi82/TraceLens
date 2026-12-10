@@ -2,4 +2,5 @@ node_modules/
 *.log
 .env
 playground-*.mongodb.js
-bench/shape-test.jsonscripts/.pids
+bench/shape-test.json
+scripts/.pids

@@ -144,6 +144,10 @@ Thresholds (5 points, 50 spans per side) are guesses and were not tuned. The det
 - Dependency edges use a self-join. Its memory and time on large data are not measured.
 - Services-page durations are per span, Overview durations are per trace.
 - Waterfall at 10,000 spans is not measured. Collector retry on 503 is not verified.
+- Overview latency numbers (p95, p99) are inflated by a few real-looking traces that contain a gap of hours. Example from the demo data: a `POST /getquote` trace is 19,364 s long and has 52 spans. The first 3 spans are all at offset 0 s and the last 5 are all at offset 19,364 s (`product-catalog`, `frontend`, `email`). Trace duration is "first span start to last span end", so one late span makes the whole trace look hours long. I did not find the cause, so this is not a verified bug and not a verified demo behaviour. These percentiles say nothing about request latency.
+- The Overview error list is dominated by a separate long-running `flagd.evaluation.v2.Service/EventStream` trace (about 600 s, 2 error spans, repeating about every 10 minutes). The cause is not checked.
+- Overview cross-check: for the last 7 days ClickHouse counted 126,276 traces and 17,965 with an error span, and the page showed 126,293 and 17,966. The small difference is consistent with live demo traffic arriving between the two queries (not verified).
+43,200 of those traces (about 34%) are synthetic (`dg*` services from `deploy-gen.ts`, counted with a ClickHouse query)
 
 ## Run it
 
