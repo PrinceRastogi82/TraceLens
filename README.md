@@ -4,7 +4,7 @@ An OTLP-compatible trace backend that tries to answer one question: **which serv
 
 It is not a Datadog clone. No logs, no metrics (CPU/memory), no RBAC, no AI.
 
-> **Status: work in progress.** Pipeline and views work. The root-cause detector works on a small tuning set. A held-out accuracy number does **not exist yet** (see "What is not done").
+> **Status: work in progress.** Pipeline and views work. The root-cause detector ranked the right service first on 3 tuning runs and on 2 test runs (`paymentFailure 50%`, `adFailure`). That is one valid test run per service, so it is **not an accuracy number** (see "What is not done").
 
 ## Data labels
 
@@ -24,7 +24,7 @@ Nothing here comes from production traffic. All numbers are from one laptop (i5-
 | Trace API (`api/`, port 4320): trace by ID, search, overview, services, dependencies | Done |
 | Web UI (`web/`): waterfall, Trace Explorer, Overview, Services + calls table | Done (Overview numbers are only meaningful on clean data) |
 | Fault harness (`bench/faults/inject.ts`, `traffic.ts`) | Done |
-| Detector (`bench/detect.ts`) | Works on tuning runs only |
+| Detector (`bench/detect.ts`) | Works on 3 tuning runs and 2 test runs, 3 culprit services in total |
 | Service map graph, alert engine, deploy-aware detection | Not built |
 
 ## Measured numbers
@@ -51,37 +51,60 @@ Rows read dropped about 33x, but latency improved only about 1.7x. The cause (wa
 
 ## Root-cause detector
 
-**How it works** (`bench/detect.ts`, v3):
+**How it works** (`bench/detect.ts`):
 1. For one fault run, take two time windows: baseline (flag off) and fault (flag on).
 2. For every (service, operation) pair, compute the error rate in both windows.
 3. Count an error only if none of its child spans is also an error ("leaf errors"). This pushes blame away from outer services like `frontend-proxy`, which show every inner error.
 4. Score = fault error rate minus baseline error rate. A service's score is its best operation. Rank services by score.
-5. Skip a run if the culprit service has fewer than 50 spans in either window (the run is not usable).
+5. A run counts only if it is valid:
+   - the culprit has at least 50 spans in both windows (shared constant in `bench/constants.ts`),
+   - the baseline was healthy: checkout failed at most 5% of the time (and ad requests at most 5%, when ad counts were recorded),
+   - the fault window shows more client-visible failures than the baseline (from the traffic counts stored in `faults.json`).
+
+   The validity rule never looks at the detector's rank. The thresholds (50 spans, 5%, 10 spans per operation) are guesses and were not tuned. The baseline-health rule was written after the first runs were seen and it removed one run (`cartFailure 100%`, baseline checkout failed 100%), which had ranked 2 before.
 
 **Ground truth** is written by `inject.ts` into `bench/faults/faults.json`, not by hand. Data: **demo, own traffic**, faults simulated through flagd.
 
-### Results (tuning set: the detector was built while looking at these runs)
+**Tuning / test split.** Each new run stores `"split": "tune"` or `"test"` (default `test`). The 15 runs recorded before that field existed get their split from a small mapping in `detect.ts`. The split was planned in the project notes before the valid test runs were taken. The detector's scoring has not changed since the test runs were taken. The validity rule was written after the first valid test run was seen.
+
+Detector output is saved to `bench/detect-results.json`, because spans expire after 7 days.
+
+### Results (from `bench/detect-results.json`)
+
+**Tuning set** (the detector was built while looking at these runs):
 
 | Fault | Culprit | Rank given |
 |---|---|---|
 | paymentFailure 100% | payment | 1 |
 | paymentFailure 25% | payment | 1 |
-| cartFailure 50% | cart | 1 in the latest detector run, 2 in an earlier run of the same data (see below) |
-| cartFailure 100% | cart | 2 (demo was unhealthy during this run, so this one is weak) |
+| cartFailure 50% | cart | 1 (an earlier run of the same stored data gave 2, see below) |
 
-**Do not quote these as accuracy.** They are 4 runs, 2 culprit services, and the detector was shaped by them.
+**Test set** (runs not used to build the detector):
+
+| Fault | Culprit | Rank given | Culprit error spans, baseline / fault |
+|---|---|---|---|
+| paymentFailure 50% | payment | 1 | 0/1806 and 812/1532 (53.0%) |
+| adFailure on | ad | 1 | 0/1241 and 44/963 (4.6%) |
+
+7 runs were labelled as test. 2 were valid, 5 were skipped (too few culprit spans, or an unhealthy baseline).
+
+**Do not quote these as accuracy.** There are 2 valid test runs, one per service, and 3 culprit services in total. Each fault was run once.
 
 ### What these runs showed
 
 - `cartFailure` does not mark the whole `cart` service as errored. Only the `EmptyCart` operation showed errors (cart error rate was 0.1% for the service). So the detector looks at operations, not only services.
-- Without the leaf-error rule, `frontend-proxy` ranked first for the cart fault (top-1 was 0/4 in v1, 2/4 in v2 on the same early runs).
+- Without the leaf-error rule, `frontend-proxy` ranked first for the cart fault (top-1 was 0/4 in the first version and 2/4 in the second, on the same early runs).
+- `adFailure` produced errors in only 4.6% of ad spans in the fault window, and the detector still ranked `ad` first. The 44 failed ad requests seen by the traffic script match the 44 ad error spans.
 - The cart 50% rank changed between two detector runs on the same stored run. Not explained yet. Possible cause is late-arriving spans, but this was not checked.
 
 ## What is not done
 
-- **Held-out accuracy: none.** Two held-out runs (`paymentFailure 50%`, `cartFailure 100%`) were planned. The demo containers (`checkout`, `product-catalog`) kept turning unhealthy, so the totals were too small and the detector skipped them.
-- **Only 2 culprit services** (payment, cart). `adFailure` and `productCatalogFailure` were tried. Their runs gave 0 error spans (`productCatalogFailure`: 0/184 baseline, 0/168 fault), so the fault did not trigger or did not reach the traces. Cause not found. They are **not covered**.
-- `traffic.ts` changed between runs (ad requests, then product-page requests were added), so earlier and later runs have a different traffic mix.
+- **No quotable held-out accuracy.** Only 2 valid test runs exist (payment 50%, ad), one per service. Many earlier attempts were discarded because the demo was unhealthy (`checkout` and `product-catalog` kept turning unhealthy, so culprit span counts were too small or the baseline already failed).
+- **Only 3 culprit services covered** (payment, cart, ad). `productCatalogFailure` is **not covered**: one run had 0 culprit spans, the other had an unhealthy baseline (checkout fail rate 8.7%) and showed 0 error spans (0/184 baseline, 0/168 fault). Cause not found.
+- Three early `adFailure` attempts were skipped because the ad service had too few spans (19/6, 18/18, 85/22 baseline/fault). The cause is not verified. Ingest was down during at least one run.
+- `traffic.ts` changed between runs (product-page requests, then ad requests were added), so earlier and later runs have a different traffic mix. The valid payment 50% run had no ad requests, the ad run had them. Within one run, baseline and fault always use the same mix.
+- The demo needs a health check before every run (`bench/faults/health.ts`). One observation: right after `ad` was started, all 80 ad requests failed, and after about 2 more minutes none failed.
+- Spans expire after 7 days (TTL). Only the detector results and the counts in `faults.json` stay reproducible afterwards.
 - Deploy detection is not built. The demo sends `service.version` = `3.1.0` for all services and has no real deploys. A simulated version bump is planned, and would be labelled synthetic.
 - Orphan spans (about 3.4% of one real demo sample) are not explained. Calls whose parent span is missing do not appear in the dependency table.
 
@@ -103,8 +126,9 @@ Needs Docker Desktop, Node v24, and the OpenTelemetry Demo at a path set by `DEM
 3. API, from `api/`: `npx tsx src\index.ts`
 4. Web, from `web/`: `npm run dev`, open http://127.0.0.1:5173/
 5. Demo Collector config: `docs/otelcol-config-extras.yml` (adds an `otlp_http/tracelens` exporter to the traces pipeline). Its traces exporter list must match the demo's base config.
-6. Fault run, from `ingest/`: `npx tsx ..\bench\faults\inject.ts <flag> <variant> <culprit_service> 3`
-7. Detector, from `ingest/`: `npx tsx ..\bench\detect.ts`
+6. Health check, from `ingest/`: `npx tsx ..\bench\faults\health.ts` (must print HEALTHY, and `ad_fail` must be 0 if `ad` is running)
+7. Fault run, from `ingest/`: `npx tsx ..\bench\faults\inject.ts <flag> <variant> <culprit_service> 3 test` (last argument is `tune` or `test`)
+8. Detector, from `ingest/`: `npx tsx ..\bench\detect.ts` (prints per split and saves `bench/detect-results.json`)
 
 Check that no demo container is unhealthy before a fault run: `docker ps --filter health=unhealthy`.
 

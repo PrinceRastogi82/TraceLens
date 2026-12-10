@@ -34,7 +34,7 @@ Services: per-service stats over spans (count, distinct traces, error spans, p50
 - Detector operation (span name) level par dekhega, sirf service level par nahi: cartFailure ka asar sirf cart ke EmptyCart span mein dikha, service error rate 0.1% raha.
 
 
-## Tune / test split (decided before the payment 50% run was viewed)
+## Tune / test split (planned in the handoff notes before the test runs; written down after)
 Tune set: paymentFailure 100%, paymentFailure 25%, cartFailure 50%, cartFailure 100% (ye detector v3 ke time dekhe ja chuke hain).
 Test set: paymentFailure 50% (valid run, ek hi abhi). Aage ke naye runs bhi test set mein jayenge, detect.ts unke baad tune nahi hoga.
 Abhi sirf 2 culprit services (payment, cart) hain, isliye koi accuracy number quote nahi karna.
