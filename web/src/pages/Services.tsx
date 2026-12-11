@@ -128,7 +128,7 @@ export function Services() {
 
             {data && shown.length > 0 && (
                 <div className={`overflow-x-auto ${loading ? "opacity-60" : ""}`}>
-                    <table className="w-full min-w-[720px] border-collapse text-left">
+                    <table className="w-full min-w-180 border-collapse text-left">
                         <thead>
                             <tr className="border-b border-line text-muted">
                                 <th className="py-1.5 pr-3 font-normal">Service</th>
@@ -194,7 +194,7 @@ export function Services() {
 
             {deps && shownEdges.length > 0 && (
                 <div className="overflow-x-auto">
-                    <table className="w-full min-w-[520px] border-collapse text-left">
+                    <table className="w-full min-w-130 border-collapse text-left">
                         <thead>
                             <tr className="border-b border-line text-muted">
                                 <th className="py-1.5 pr-3 font-normal">Caller</th>
