@@ -152,6 +152,20 @@ Thresholds (5 points, 50 spans per side) are guesses and were not tuned. The det
 - Waterfall check on two real demo traces. Trace 1 (25 spans, 452 ms): nesting, bar positions and click-for-attributes worked; 2 of 25 spans ended after their parent, by 4.82 ms across two services (`ad` after `frontend`, consistent with a clock difference but not verified) and by 0.09 ms inside one service (cause not found). Trace 2 (10 spans, 21.7 ms, 7 error spans): the error spans were drawn in red and the details showed `status_code: 2`, `http.status_code: 500` and, on the `frontend` call to `ad`, gRPC status 14 (UNAVAILABLE). I did not check which fault run produced this trace. Orphan spans and the 10,000-span cut-off were not tested on a real trace. Only these two traces were checked.
 - Trace Explorer filters (service, minimum duration, error only, paging, Back button) were not systematically tested.
 
+## Screenshots
+
+All taken on 2026-12-12 with the web UI on a local machine. The numbers in them are not accuracy results.
+
+**Deployments, last 7 days** (`docs/screenshots/deployments-top.png`, `docs/screenshots/deployments-scrolled.png`). Every row is **synthetic** data (`dg*` services from `bench/deploy-gen.ts`); the real demo has no deploys. The page shows 27 deploys, 12 flagged, computed in 931 ms (single measurement, not a benchmark). The 5-point flag threshold and the 50-span minimum are untuned guesses.
+
+![Deployments page, top of the list, synthetic data](docs/screenshots/deployments-top.png)
+
+![Deployments page, full list with footer, synthetic data](docs/screenshots/deployments-scrolled.png)
+
+**Overview, last 7 days** (`docs/screenshots/overview-7d.png`). The numbers mix synthetic benchmark traces, hand-made test traces and demo traffic, so they say nothing about real behaviour. The "Recent traces with errors" table shows only `flagd` EventStream traces (about 600 s, 2 error spans each). The p99 of 19,048 s comes from one `/getquote` trace whose cause is not found (see Known limits).
+
+![Overview page, 7 day range](docs/screenshots/overview-7d.png)
+
 ## Run it
 
 Windows PowerShell only. This was tested only on my own Windows machine. Needs Docker Desktop (already running) and Node v24.
