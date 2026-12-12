@@ -31,13 +31,13 @@ Nothing here comes from production traffic. All numbers are from one laptop (i5-
 
 ## Measured numbers
 
-All from scripts in `bench/` (details in `bench/RESULTS.md`). **Synthetic** data, one laptop.
+All from scripts in `bench/` (details in `bench/RESULTS.md`).**Synthetic** data, one laptop. Runs done on 2026-11-19 (historical: the 1.92M benchmark rows have expired from ClickHouse, so the trace-by-ID numbers need regenerated data to reproduce).
 
 **Ingest** (`bench/ingest-bench.ts 4000 128 1`, median of 3 runs):
 
 | | spans/s | p50 | p95 | p99 |
 |---|---|---|---|---|
-| No batching | 4516 | 219.9 ms | not recorded | not recorded |
+| No batching | 4516 | 219.9 ms | 270.7 ms | 319.4 ms |
 | Batching (2000 rows / 50 ms) | 7195 | 127.9 ms | 201.3 ms | 253.8 ms |
 
 0 spans lost in all runs. The batch size and wait time are guesses, not tuned.
