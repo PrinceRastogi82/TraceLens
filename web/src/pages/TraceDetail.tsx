@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import { Link, useNavigate, useParams } from "react-router-dom";
 import { fetchTrace, type Trace } from "../api";
 import { Waterfall } from "../Waterfall";
 
@@ -15,6 +15,7 @@ function Skeleton() {
 
 export function TraceDetail() {
     const { id = "" } = useParams();
+    const navigate = useNavigate();
     const [trace, setTrace] = useState<Trace | null>(null);
     const [error, setError] = useState<string | null>(null);
     const [loading, setLoading] = useState(true);
@@ -41,7 +42,18 @@ export function TraceDetail() {
     return (
         <div>
             <div className="mb-4 flex flex-wrap items-baseline gap-3">
-                <Link to="/traces" className="text-muted hover:text-fg">
+                <Link
+                    to="/traces"
+                    className="text-muted hover:text-fg"
+                    onClick={(e) => {
+                        // Keep the Explorer filters: go back in history if we came from the app.
+                        // location.key is "default" only on the first page load of the tab.
+                        if (window.history.state?.idx > 0) {
+                            e.preventDefault();
+                            navigate(-1);
+                        }
+                    }}
+                >
                     &larr; Traces
                 </Link>
                 <h1 className="text-lg font-semibold">Trace</h1>
@@ -57,7 +69,7 @@ export function TraceDetail() {
             )}
             {trace && (
                 <div className="overflow-x-auto">
-                    <div className="min-w-[720px]">
+                    <div className="min-w-180">
                         <Waterfall trace={trace} />
                     </div>
                 </div>

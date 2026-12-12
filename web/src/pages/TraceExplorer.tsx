@@ -162,7 +162,7 @@ export function TraceExplorer() {
 
             {result && result.traces.length > 0 && (
                 <div className={`overflow-x-auto ${loading ? "opacity-60" : ""}`}>
-                    <table className="w-full min-w-[760px] border-collapse text-left">
+                    <table className="w-full min-w-190 border-collapse text-left">
                         <thead>
                             <tr className="border-b border-line text-muted">
                                 <th className="py-1.5 pr-3 font-normal">Start</th>
