@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { searchTraces, type SearchResult } from "../api";
 import { StatusBadge } from "../components/StatusBadge";
+import { fmtTime } from "../format";
 
 const PAGE_SIZE = 25;
 const RANGES: [string, string][] = [
@@ -10,10 +11,6 @@ const RANGES: [string, string][] = [
     ["24h", "Last 24 hours"],
     ["7d", "Last 7 days"],
 ];
-
-function fmtTime(startNs: string): string {
-    return new Date(Number(BigInt(startNs) / 1_000_000n)).toLocaleString();
-}
 
 function fmtMs(ns: number): string {
     return `${(ns / 1e6).toFixed(ns < 1e7 ? 2 : 1)} ms`;

@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { fetchOverview, type Overview as OverviewData } from "../api";
 import { StatusBadge } from "../components/StatusBadge";
+import { fmtDuration, fmtTime } from "../format";
 
 const RANGES: [string, string][] = [
     ["15m", "Last 15 min"],
@@ -9,18 +10,6 @@ const RANGES: [string, string][] = [
     ["24h", "Last 24 hours"],
     ["7d", "Last 7 days"],
 ];
-
-// null means "no data", which must not be shown as 0.
-function fmtDuration(ns: number | null): string {
-    if (ns === null) return "n/a";
-    const ms = ns / 1e6;
-    return ms >= 1000 ? `${(ms / 1000).toFixed(2)} s` : `${ms.toFixed(ms < 10 ? 2 : 1)} ms`;
-}
-
-// start_ns is text because unix nanoseconds do not fit a JS number, so convert with BigInt.
-function fmtTime(startNs: string): string {
-    return new Date(Number(BigInt(startNs) / 1_000_000n)).toLocaleString();
-}
 
 function Card({ label, value, sub }: { label: string; value: string; sub?: string }) {
     return (

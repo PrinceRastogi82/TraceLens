@@ -11,3 +11,8 @@ export function fmtDuration(ns: number | null): string {
 export function fmtPercent(rate: number | null): string {
     return rate === null ? "n/a" : `${(rate * 100).toFixed(1)}%`;
 }
+
+// start_ns is text because unix nanoseconds do not fit a JS number, so convert with BigInt.
+export function fmtTime(startNs: string): string {
+    return new Date(Number(BigInt(startNs) / 1_000_000n)).toLocaleString();
+}
