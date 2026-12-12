@@ -122,7 +122,7 @@ export function Overview() {
                             <p className="text-muted">No error traces in this range.</p>
                         ) : (
                             <div className="overflow-x-auto">
-                                <table className="w-full min-w-[640px] border-collapse text-left">
+                                <table className="w-full min-w-160 border-collapse text-left">
                                     <thead>
                                         <tr className="border-b border-line text-muted">
                                             <th className="py-1.5 pr-3 font-normal">Start</th>
